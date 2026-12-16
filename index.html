@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كنوز فلسطين - رحلة وتحدي | إنتاج المبرمجة أرين النجار</title>
+    <meta name="description" content="العب وثبّت لعبة كنوز فلسطين التفاعلية: رحلة في ربوع الأرض المباركة، زيتونة فلسطين، ألوان وتراث، وحارس الكنوز. اكتشف 20 مدينة فلسطينية بأسلوب تفاعلي ممتع.">
+    <meta name="keywords" content="كنوز فلسطين, زيتونة فلسطين, رحلة في ربوع الأرض المباركة, أرين النجار, ألعاب فلسطينية, ألعاب ثقافية, حزازير فلسطينية">
+    <meta name="author" content="أرين النجار">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#d97706">
+    <link rel="icon" type="image/png" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <style>
+        :root {
+            --bg-dark-green: #0b281c;
+            --card-green: #14532d;
+            --gold-main: #d97706;
+            --gold-bright: #fbbf24;
+            --gold-light: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            background: linear-gradient(135deg, #061f12 0%, #14532d 55%, #0b281c 100%) !important;
+            color: #ffffff !important;
+            direction: rtl;
+            text-align: center !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 18px 14px;
+            overflow-x: hidden;
+        }
+
+        body > *, .container, main, header, section, div {
+            width: 100%;
+            max-width: 440px;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            text-align: center !important;
+        }
+
+        img {
+            width: 135px !important;
+            height: 135px !important;
+            max-width: 135px !important;
+            object-fit: cover;
+            border-radius: 26px !important;
+            display: block !important;
+            margin: 10px auto 16px auto !important;
+            border: 3px solid var(--gold-bright) !important;
+            box-shadow: 0 8px 24px rgba(217, 119, 6, 0.45) !important;
+        }
+
+        h1 {
+            color: var(--gold-bright) !important;
+            font-size: 1.65rem !important;
+            line-height: 1.4;
+            margin: 10px auto !important;
+            font-weight: bold;
+        }
+
+        h2, h3 {
+            color: var(--gold-bright) !important;
+            font-size: 1.2rem !important;
+            line-height: 1.4;
+            margin-bottom: 8px !important;
+        }
+
+        p, li, span {
+            font-size: 1.02rem !important;
+            line-height: 1.65 !important;
+            color: var(--gold-light) !important;
+        }
+
+        p {
+            margin: 8px auto 12px auto !important;
+        }
+
+        .card, .feature-box, .install-box, section, div[class*="card"], div[class*="box"] {
+            background: rgba(20, 83, 45, 0.88) !important;
+            border: 2px solid var(--gold-main) !important;
+            border-radius: 16px !important;
+            padding: 16px !important;
+            margin: 12px auto !important;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        .manual-guide {
+            display: none;
+            text-align: right !important;
+            background: rgba(11, 40, 28, 0.95) !important;
+            border: 1.5px dashed var(--gold-bright) !important;
+            border-radius: 14px !important;
+            padding: 14px !important;
+            margin: 12px auto !important;
+            line-height: 1.7 !important;
+            font-size: 0.95rem !important;
+            color: var(--gold-light) !important;
+        }
+
+        a, button, .btn {
+            display: block !important;
+            width: 100% !important;
+            max-width: 360px !important;
+            margin: 12px auto !important;
+            padding: 14px 20px !important;
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-main)) !important;
+            color: #0b281c !important;
+            border: 2px solid #ffffff !important;
+            border-radius: 14px !important;
+            font-size: 1.15rem !important;
+            font-weight: bold !important;
+            text-decoration: none !important;
+            text-align: center !important;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        a:active, button:active {
+            transform: scale(0.98);
+        }
+
+        .footer {
+            margin-top: 18px !important;
+            font-size: 0.9rem !important;
+            color: var(--gold-light) !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <img src="./icon-192.png" alt="شعار لعبة كنوز فلسطين" class="app-icon" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%231b4332%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2255%22 text-anchor=%22middle%22%3E🫒%3C/text%3E%3C/svg%3E'">
+    <h1>🇵🇸 كنوز فلسطين (رحلة وتحدي)</h1>
+    <div class="subtitle">اكتشف تاريخ وجغرافيا وتراث 20 مدينة فلسطينية بأسلوب تفاعلي ممتع</div>
+    <div class="dev-badge">✨ إنتاج وتطوير المبرمجة أرين النجار 2026</div>
+
+    <div class="actions">
+        <button id="installBtn" class="btn btn-install" onclick="triggerInstall()">📲 تثبيت اللعبة على جهازك</button>
+        <a href="game.html" class="btn btn-play">🎮 العب الآن مباشرة</a>
+    </div>
+
+    <div id="manualGuide" class="manual-guide">
+        <strong>📲 طريقة التثبيت اليدوي على هاتفك:</strong><br>
+        • <b>في أندرويد (Chrome):</b> اضغط على النقاط الثلاث (⋮) أعلى المتصفح ثم اختر <b>"تثبيت التطبيق"</b> أو <b>"الإضافة إلى الشاشة الرئيسية"</b>.<br>
+        • <b>في آيفون (Safari):</b> اضغط على زر المشاركة (📤) بالأسفل ثم اختر <b>"إضافة إلى الصفحة الرئيسية"</b>.
+    </div>
+
+    <div class="features">
+        <div class="feat-box">
+            <h3>🗺️ المستوى الأول: رحلة في ربوع الأرض المباركة</h3>
+            <p>مناسب للأعمار (9-12 سنة) ولجميع محبي المعرفة؛ يضم 20 مدينة فلسطينية و100 سؤال متنوع بين التاريخ والجغرافيا والدين والعادات بنظام النقاط الذكي.</p>
+        </div>
+        <div class="feat-box">
+            <h3>🫒 المستوى الثاني: زيتونة فلسطين (المتقدم)</h3>
+            <p>تحدي الكلمات المتقاطعة بالأمثال الشعبية والحزازير التراثية الأصيلة لـ 20 مدينة، يُفتح تلقائياً فور إتمام المستوى الأول.</p>
+        </div>
+        <div class="feat-box">
+            <h3>🧵 المستوى الثالث: ألوان وتراث (الحرف والأزياء)</h3>
+            <p>اكتشف التطريز الفلسطيني والأكلات الشعبية والحرف التقليدية لـ 20 مدينة عبر 100 سؤال تراثي شيّق.</p>
+        </div>
+        <div class="feat-box">
+            <h3>🏛️ المستوى الرابع: حارس الكنوز (الآثار والألغاز)</h3>
+            <p>تحدي الكلمات المتقاطعة للمعالم التاريخية والمحميات وأعلام فلسطين للوصول إلى المكافأة السرية الكبرى.</p>
+        </div>
+    </div>
+
+    <div class="footer">جميع الحقوق محفوظة © 2026 — المبرمجة أرين النجار</div>
+</div>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    const manualGuide = document.getElementById('manualGuide');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (manualGuide) manualGuide.style.display = 'none';
+    });
+
+    function triggerInstall() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choice) => {
+                deferredPrompt = null;
+                if (choice.outcome === 'accepted' && installBtn) {
+                    installBtn.style.display = 'none';
+                }
+            });
+        } else if (manualGuide) {
+            manualGuide.style.display = (manualGuide.style.display === 'block') ? 'none' : 'block';
+        }
+    }
+
+    window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installBtn) installBtn.style.display = 'none';
+        if (manualGuide) manualGuide.style.display = 'none';
+    });
+</script>
+</body>
+</html>

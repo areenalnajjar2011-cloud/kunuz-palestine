@@ -1,0 +1,32 @@
+{
+  "id": "./index.html",
+  "name": "كنوز فلسطين - رحلة وتحدي",
+  "short_name": "كنوز فلسطين",
+  "description": "لعبة ثقافية وتراثية تفاعلية في مدن فلسطين التاريخية من إنتاج المبرمجة أرين النجار",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b281c",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
