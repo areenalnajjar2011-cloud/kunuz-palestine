@@ -1,10 +1,10 @@
 {
-  "id": "./index.html",
+  "id": "/kunuz-palestine/",
   "name": "كنوز فلسطين - رحلة وتحدي",
   "short_name": "كنوز فلسطين",
   "description": "لعبة ثقافية وتراثية تفاعلية في مدن فلسطين التاريخية من إنتاج المبرمجة أرين النجار",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/kunuz-palestine/index.html",
+  "scope": "/kunuz-palestine/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0b281c",

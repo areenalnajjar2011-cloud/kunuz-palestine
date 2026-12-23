@@ -1,12 +1,39 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["VideoGame", "SoftwareApplication"],
+  "name": "كنوز فلسطين - رحلة وتحدي",
+  "author": {
+    "@type": "Person",
+    "name": "أرين النجار"
+  },
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Web, Android, iOS",
+  "description": "لعبة ثقافية وتراثية تفاعلية في مدن فلسطين التاريخية تضم 20 مدينة، تحدي عدسة المحقق يوسف، وشهادة حارس التراث.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "ratingCount": "145",
+    "bestRating": "5",
+    "worstRating": "1"
+  }
+}
+</script>
+
 <meta name="google-site-verification" content="9_WS3iWz5tUCpacceYa9h2qlcCQIDV3AgBEY-AhHE8U" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>كنوز فلسطين - رحلة وتحدي | إنتاج المبرمجة أرين النجار</title>
-    <meta name="description" content="العب وثبّت لعبة كنوز فلسطين التفاعلية: رحلة في ربوع الأرض المباركة، زيتونة فلسطين، ألوان وتراث، وحارس الكنوز. اكتشف 20 مدينة فلسطينية بأسلوب تفاعلي ممتع.">
-    <meta name="keywords" content="كنوز فلسطين, زيتونة فلسطين, رحلة في ربوع الأرض المباركة, أرين النجار, ألعاب فلسطينية, ألعاب ثقافية, حزازير فلسطينية">
+    <meta name="description" content="العب وثبّت لعبة كنوز فلسطين التفاعلية: بوابة المدن الـ 20، تحدي عدسة المحقق يوسف، ألوان وتراث، شهادة حارس التراث، وتحدي النخبة للتوجيهي.">
+    <meta name="keywords" content="كنوز فلسطين, زيتونة فلسطين, رحلة في ربوع الأرض المباركة, أرين النجار, ألعاب فلسطينية, ألعاب ثقافية, سر المفتاح الذهبي">
     <meta name="author" content="أرين النجار">
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#d97706">
@@ -51,7 +78,7 @@
             text-align: center !important;
         }
 
-        img {
+        img.app-icon {
             width: 135px !important;
             height: 135px !important;
             max-width: 135px !important;
@@ -73,22 +100,22 @@
 
         h2, h3 {
             color: var(--gold-bright) !important;
-            font-size: 1.2rem !important;
+            font-size: 1.15rem !important;
             line-height: 1.4;
             margin-bottom: 8px !important;
         }
 
         p, li, span {
-            font-size: 1.02rem !important;
+            font-size: 0.98rem !important;
             line-height: 1.65 !important;
             color: var(--gold-light) !important;
         }
 
         p {
-            margin: 8px auto 12px auto !important;
+            margin: 6px auto 10px auto !important;
         }
 
-        .card, .feature-box, .install-box, section, div[class*="card"], div[class*="box"] {
+        .card, .feat-box, section {
             background: rgba(20, 83, 45, 0.88) !important;
             border: 2px solid var(--gold-main) !important;
             border-radius: 16px !important;
@@ -106,11 +133,11 @@
             padding: 14px !important;
             margin: 12px auto !important;
             line-height: 1.7 !important;
-            font-size: 0.95rem !important;
+            font-size: 0.92rem !important;
             color: var(--gold-light) !important;
         }
 
-        a, button, .btn {
+        a.btn, button.btn {
             display: block !important;
             width: 100% !important;
             max-width: 360px !important;
@@ -120,7 +147,7 @@
             color: #0b281c !important;
             border: 2px solid #ffffff !important;
             border-radius: 14px !important;
-            font-size: 1.15rem !important;
+            font-size: 1.12rem !important;
             font-weight: bold !important;
             text-decoration: none !important;
             text-align: center !important;
@@ -128,13 +155,44 @@
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
         }
 
-        a:active, button:active {
+        a.btn:active, button.btn:active {
             transform: scale(0.98);
         }
 
+        .visitor-box {
+            margin-top: 14px !important;
+            padding: 10px 14px !important;
+            background: rgba(11, 40, 28, 0.9) !important;
+            border: 1.5px solid rgba(251, 191, 36, 0.45) !important;
+            border-radius: 14px !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            gap: 10px !important;
+            direction: rtl !important;
+        }
+
+        .visitor-label {
+            color: var(--gold-bright) !important;
+            font-weight: bold !important;
+            font-size: 1rem !important;
+            margin: 0 !important;
+        }
+
+        .visitor-box img {
+            width: auto !important;
+            height: 24px !important;
+            max-width: 140px !important;
+            border: none !important;
+            border-radius: 6px !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+            display: inline-block !important;
+        }
+
         .footer {
-            margin-top: 18px !important;
-            font-size: 0.9rem !important;
+            margin-top: 14px !important;
+            font-size: 0.88rem !important;
             color: var(--gold-light) !important;
         }
     </style>
@@ -160,21 +218,26 @@
 
     <div class="features">
         <div class="feat-box">
-            <h3>🗺️ المستوى الأول: رحلة في ربوع الأرض المباركة</h3>
-            <p>مناسب للأعمار (9-12 سنة) ولجميع محبي المعرفة؛ يضم 20 مدينة فلسطينية و100 سؤال متنوع بين التاريخ والجغرافيا والدين والعادات بنظام النقاط الذكي.</p>
+            <h3>🏛️ بوابة المدن التفاعلية (20 مدينة فلسطينية)</h3>
+            <p>اختر مدينتك المفضلة من القدس وحيفا ويافا إلى الخليل وغزة وصفد، وخُض داخل كل مدينة 3 محطات متنوعة تجمع بين الأسئلة الثقافية، الحروف المبعثرة، والكلمات المتقاطعة.</p>
         </div>
         <div class="feat-box">
-            <h3>🫒 المستوى الثاني: زيتونة فلسطين (المتقدم)</h3>
-            <p>تحدي الكلمات المتقاطعة بالأمثال الشعبية والحزازير التراثية الأصيلة لـ 20 مدينة، يُفتح تلقائياً فور إتمام المستوى الأول.</p>
+            <h3>🔍 عدسة المحقق يوسف ورواية المفتاح الذهبي</h3>
+            <p>اختبر قوة ملاحظتك في كشف معالم المدن المموّهة، واجمع الزيتون لفتح جزأي رواية المغامرات المشوقة "سر المفتاح الذهبي" مدى الحياة.</p>
         </div>
         <div class="feat-box">
-            <h3>🧵 المستوى الثالث: ألوان وتراث (الحرف والأزياء)</h3>
-            <p>اكتشف التطريز الفلسطيني والأكلات الشعبية والحرف التقليدية لـ 20 مدينة عبر 100 سؤال تراثي شيّق.</p>
+            <h3>🎓 تحدي النخبة للمرحلة الثانوية (16–18 سنة)</h3>
+            <p>مستويات متخصصة لطلاب الثانوية والتوجيهي في التاريخ الحديث والجغرافيا السياسية وفهم الوثائق والمواثيق التاريخية لفلسطين.</p>
         </div>
         <div class="feat-box">
-            <h3>🏛️ المستوى الرابع: حارس الكنوز (الآثار والألغاز)</h3>
-            <p>تحدي الكلمات المتقاطعة للمعالم التاريخية والمحميات وأعلام فلسطين للوصول إلى المكافأة السرية الكبرى.</p>
+            <h3>🏆 شهادة حارس التراث التقديرية</h3>
+            <p>احصل على شهادة إنجاز ملكية مطرّزة باسمك وختم المفتاح الذهبي توثق عدد المدن التي أتممت استكشافها مع إمكانية تحميلها ومشاركتها.</p>
         </div>
+    </div>
+
+    <div class="visitor-box">
+        <span class="visitor-label">👥 عدد الزوار:</span>
+        <img src="https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fareenalnajjar2011-cloud.github.io%2Fkunuz-palestine&label=Visitors&labelColor=%230b281c&countColor=%23d97706&style=flat" alt="عدد زوار لعبة كنوز فلسطين">
     </div>
 
     <div class="footer">جميع الحقوق محفوظة © 2026 — المبرمجة أرين النجار</div>

@@ -1,1461 +1,288 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>كنوز فلسطين (رحلة وتحدي) - إنتاج المبرمجة أرين النجار</title>
-    <style>
-        :root {
-    --primary: #14532d;        /* أخضر داكن أساسي */
-    --primary-light: #15803d;  /* أخضر متوسط */
-    --olive: #0a2e1a;          /* أخضر زيتي عميق */
-    --olive-light: #166534;    /* أخضر زيتي فاتح */
-    --gold: #d97706;           /* ذهبي غني */
-    --gold-bright: #fbbf24;    /* ذهبي لامع */
-    --gold-soft: #fef3c7;      /* ذهبي ناعم للخلفيات */
-    --bg-grad: linear-gradient(135deg, #061f12 0%, #14532d 55%, #0a2e1a 100%);
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
-
-html, body {
-    width: 100%;
-    height: 100dvh;
-    overflow: hidden; /* منع التمرير الخارجي ليظهر كل شيء على الشاشة */
-    background: var(--bg-grad);
-    color: #0a2e1a;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 0;
-}
-
-/* حاوية التطبيق بمقاس شاشة الهاتف في الوضع الطولي */
-.app-shell {
-    background: #fefce8;
-    border-radius: 0;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
-    width: 100%;
-    max-width: 430px; /* عرض شاشة الهاتف في الوضع الطولي */
-    height: 100dvh;   /* ملء ارتفاع شاشة الهاتف بالكامل */
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border-top: 5px solid var(--gold-bright);
-    border-bottom: 5px solid var(--gold);
-    border-left: 2px solid var(--gold);
-    border-right: 2px solid var(--gold);
-    position: relative;
-    overflow: hidden;
-    transition: transform 0.2s ease;
-}
-
-.app-shell.force-portrait { max-width: 430px !important; }
-.app-shell.force-landscape { max-width: 1000px !important; }
-
-.top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: linear-gradient(90deg, #14532d, #166534);
-    padding: 8px 12px;
-    border-bottom: 2px solid var(--gold-bright);
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.top-bar div[style*="color:#0d47a1"] { color: var(--gold-bright) !important; font-size: 1rem !important; }
-.player-badge { background: #0a2e1a; color: var(--gold-soft); border: 1.5px solid var(--gold-bright); padding: 4px 10px; border-radius: 16px; font-weight: bold; font-size: 0.82rem; }
-.score-badge { background: var(--gold-bright); color: #0a2e1a; padding: 4px 12px; border-radius: 16px; font-weight: bold; font-size: 0.88rem; border: 1.5px solid #fff; }
-
-.screen {
-    display: none;
-    flex: 1;
-    flex-direction: column;
-    padding: 10px 12px;
-    justify-content: space-between;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-.screen.active { display: flex; }
-
-#hubScreen h1 { color: var(--primary) !important; font-size: 1.35rem !important; }
-#hubScreen p { color: #166534 !important; font-size: 0.85rem; }
-
-.palestine-flag {
-    width: 130px; height: 65px; margin: 6px auto;
-    display: flex; flex-direction: column; border-radius: 8px; overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25); position: relative; border: 2px solid var(--gold);
-    flex-shrink: 0;
-}
-.f-black { background: #000; height: 33.33%; }
-.f-white { background: #fff; height: 33.33%; }
-.f-green { background: #007a3d; height: 33.34%; }
-.f-red {
-    position: absolute; top: 0; right: 0; width: 0; height: 0;
-    border-top: 32.5px solid transparent; border-bottom: 32.5px solid transparent;
-    border-right: 50px solid #ce1126;
-}
-
-.levels-hub { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 6px auto; width: 100%; }
-.level-card {
-    border-radius: 14px; padding: 12px; text-align: center; border: 2px solid var(--gold);
-    background: #ffffff; box-shadow: 0 4px 12px rgba(20, 83, 45, 0.15); transition: 0.25s; position: relative;
-}
-.level-card.lvl1 { border-color: var(--gold); background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%); }
-.level-card.lvl2 { border-color: var(--primary-light); background: linear-gradient(180deg, #ffffff 0%, #dcfce7 100%); }
-.level-card h2 { color: var(--primary) !important; font-size: 1.05rem !important; margin-bottom: 4px !important; }
-.level-card p { font-size: 0.8rem !important; margin-bottom: 6px !important; color: #14532d !important; }
-.level-card div[style*="font-weight:bold"] { color: var(--gold) !important; font-size: 0.85rem; margin-bottom: 8px !important; }
-.level-card.locked { opacity: 0.82; filter: grayscale(0.35); cursor: not-allowed; }
-
-.lock-banner { background: #991b1b; color: #fef3c7; padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 4px; }
-.unlock-banner { background: var(--primary); color: var(--gold-bright); border: 1px solid var(--gold-bright); padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 4px; }
-
-.btn { padding: 9px 14px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: bold; cursor: pointer; transition: 0.2s; font-family: inherit; }
-.btn-blue, .btn-green { background: linear-gradient(135deg, #14532d, #15803d); color: var(--gold-bright); border: 1.5px solid var(--gold-bright); }
-.btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #0a2e1a; border: 1.5px solid #14532d; }
-.btn-outline { background: #fefce8; border: 1.5px solid var(--gold); color: var(--primary); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* تخطيط المستوى الأول ليتناسب مع شاشة الهاتف الطولية */
-.journey-layout { display: flex; flex-direction: column; gap: 8px; flex: 1; overflow: hidden; }
-.cities-strip { width: 100%; background: #fef3c7; border: 1.5px solid var(--gold); border-radius: 10px; padding: 6px; display: flex; flex-direction: row; overflow-x: auto; gap: 6px; flex-shrink: 0; }
-
-.city-pill {
-    background: #fff; border: 1.5px solid var(--gold); padding: 5px 10px; border-radius: 8px;
-    font-size: 0.78rem; font-weight: bold; color: var(--primary); white-space: nowrap;
-    display: flex; justify-content: space-between; align-items: center; gap: 4px;
-}
-.city-pill.active { background: var(--primary); color: var(--gold-bright); border-color: var(--gold-bright); }
-.city-pill.done { background: #dcfce7; border-color: #15803d; color: #14532d; }
-
-.q-card { flex: 1; background: #ffffff; border: 2px solid var(--gold); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
-#l1CityTitle { color: var(--primary) !important; font-size: 1.05rem; }
-#l1QText { font-size: 0.98rem !important; color: #0a2e1a !important; }
-.options-box { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 8px 0; }
-.opt-btn { background: #fefce8; border: 1.5px solid var(--gold); padding: 10px; border-radius: 10px; font-size: 0.92rem; font-weight: bold; color: var(--primary); text-align: right; cursor: pointer; }
-.opt-btn:hover { background: #fef08a; }
-.opt-btn.eliminated { opacity: 0.35; text-decoration: line-through; pointer-events: none; }
-
-/* تخطيط المستوى الثاني (الكلمات المتقاطعة) ليظهر كاملاً مع لوحة المفاتيح على شاشة الهاتف */
-#level2Screen { padding: 6px 8px; justify-content: space-between; }
-#l2CityTitle { color: var(--primary) !important; font-size: 0.95rem; }
-.cw-grid { display: grid; gap: 3px; background: var(--primary); border: 2px solid var(--gold-bright); padding: 5px; border-radius: 10px; margin: 2px auto; justify-content: center; flex-shrink: 0; }
-.cw-cell { width: 31px; height: 31px; background: #fefce8; border: 1px solid var(--gold); border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 1.05rem; font-weight: bold; color: var(--primary); position: relative; cursor: pointer; }
-.cw-cell.empty { background: transparent; border: none; cursor: default; }
-.cw-cell.active-word { background: #fef08a; }
-.cw-cell.selected { background: var(--gold-bright); color: #0a2e1a; transform: scale(1.06); }
-.cw-cell.locked { background: #15803d !important; color: var(--gold-bright) !important; border-color: var(--gold-bright); cursor: not-allowed; }
-.cw-num { position: absolute; top: 0px; right: 2px; font-size: 0.55rem; color: #92400e; }
-.cw-cell.locked .cw-num { color: #fef3c7; }
-
-.cw-clues { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 2px 0; max-height: 115px; overflow-y: auto; flex-shrink: 1; }
-.cw-clue-item { background: #fefce8; border: 1.5px solid var(--gold); padding: 5px 8px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; font-weight: bold; color: var(--primary); line-height: 1.3; }
-.cw-clue-item.active { border-color: var(--primary); background: #fef08a; }
-.cw-clue-item.solved { text-decoration: line-through; opacity: 0.7; background: #dcfce7; border-color: #15803d; }
-
-.keyboard { display: flex; flex-direction: column; gap: 3px; background: #14532d; border: 1.5px solid var(--gold); padding: 6px 4px; border-radius: 10px; margin-top: 2px; flex-shrink: 0; }
-.kb-row { display: flex; justify-content: center; gap: 3px; }
-.key { background: #fefce8; color: #0a2e1a; border: 1px solid var(--gold); border-bottom: 2px solid #b45309; border-radius: 5px; padding: 6px 0; font-size: 0.9rem; font-weight: bold; cursor: pointer; flex: 1; max-width: 32px; text-align: center; }
-.key:active { transform: translateY(1px); background: var(--gold-bright); }
-
-.settings-btn { position: fixed; bottom: 36px; left: 10px; background: var(--primary); color: var(--gold-bright); border: 2px solid var(--gold-bright); width: 38px; height: 38px; border-radius: 50%; font-size: 1.15rem; cursor: pointer; z-index: 900; box-shadow: 0 4px 10px rgba(0,0,0,0.35); display: flex; justify-content: center; align-items: center; }
-.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 31, 18, 0.88); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
-.modal-box { background: #fefce8; border-radius: 18px; padding: 18px; width: 100%; max-width: 390px; text-align: center; border: 3px solid var(--gold); box-shadow: 0 15px 35px rgba(0,0,0,0.45); position: relative; }
-.modal-box h2, .modal-box h3 { color: var(--primary) !important; }
-.toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #0a2e1a; color: var(--gold-bright); padding: 8px 18px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; z-index: 2000; display: none; box-shadow: 0 6px 16px rgba(0,0,0,0.35); border: 2px solid var(--gold-bright); white-space: nowrap; }
-.footer-note { text-align: center; font-size: 0.72rem; color: var(--gold-soft); padding: 5px; border-top: 1.5px solid var(--gold); background: #0a2e1a; flex-shrink: 0; }
-    </style>
-</head>
-<body>
-
-<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
-<div class="toast" id="toastBox"></div>
-
-<div class="app-shell" id="appShell">
-    <div class="top-bar">
-        <div class="player-badge">👤 <span id="playerNameDisplay">رحّالة فلسطين</span></div>
-        <div style="font-weight:bold; color:#0d47a1; font-size:1.1rem;">🇵🇸 كنوز فلسطين</div>
-        <div class="score-badge">الرصيد: <span id="totalScoreDisplay">0</span> </div>
-    </div>
-
-    <div class="screen active" id="hubScreen">
-        <h1 style="text-align:center; color:#0d47a1; font-size:1.7rem;">مرحباً بك في كنوز فلسطين</h1>
-        <p style="text-align:center; color:#475569; margin-top:4px;">رحلة ثقافية وتراثية في ربوع الوطن المبارك</p>
-        <div class="palestine-flag">
-            <div class="f-black"></div><div class="f-white"></div><div class="f-green"></div><div class="f-red"></div>
-        </div>
-
-        <div class="levels-hub">
-            <div class="level-card lvl1">
-                <div class="unlock-banner">🔓 مفتوح — المستوى الأول </div>
-                <h2 style="color:#0d47a1; margin-bottom:8px;">🗺️ رحلة في ربوع الأرض المباركة</h2>
-                <p style="font-size:0.9rem; color:#334155; margin-bottom:14px;">20 مدينة فلسطينية و100 سؤال ثقافي وجغرافي بنظام النقاط الذكي.</p>
-                <div style="font-weight:bold; color:#0284c7; margin-bottom:12px;">التقدم: <span id="lvl1ProgressText">0 / 20 مدينة</span></div>
-                <button class="btn btn-blue" style="width:100%;" onclick="startLevel1()">ابدأ المستوى الأول 🚀</button>
-            </div>
-
-            <div class="level-card lvl2 locked" id="lvl2Card">
-                <div class="lock-banner" id="lvl2Badge">🔒 مقفل — أتمم المستوى الأول للفتح</div>
-                <h2 style="color:#1b4332; margin-bottom:8px;"> زيتونة فلسطين (المتقدم)</h2>
-                <p style="font-size:0.9rem; color:#334155; margin-bottom:14px;">تحدي الكلمات المتقاطعة بالأمثال الشعبية والحزازير التراثية لـ 20 مدينة.</p>
-                <div style="font-weight:bold; color:#15803d; margin-bottom:12px;">التقدم: <span id="lvl2ProgressText">0 / 20 مدينة</span></div>
-                <button class="btn btn-green" id="lvl2StartBtn" style="width:100%;" disabled onclick="startLevel2()">دخول المستوى الثاني 🔒</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="screen" id="level1Screen">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <button class="btn btn-outline" style="padding:6px 14px;" onclick="goHome()">🏠 الرئيسية</button>
-            <h3 id="l1CityTitle" style="color:#0d47a1;">القدس الشريف</h3>
-            <span id="l1StreakBadge" style="background:#fef3c7; color:#b45309; padding:4px 10px; border-radius:12px; font-weight:bold; font-size:0.85rem;">🔥 سلسلة: 0</span>
-        </div>
-        <div class="journey-layout">
-            <div class="cities-strip" id="l1CitiesStrip"></div>
-            <div class="q-card">
-                <div>
-                    <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:#64748b; margin-bottom:8px;">
-                        <span id="l1QCounter">السؤال 1 من 5</span>
-                        <span id="l1QType">📜 تاريخ</span>
-                    </div>
-                    <h3 id="l1QText" style="color:#0f172a; line-height:1.5; font-size:1.15rem;"></h3>
-                    <div class="options-box" id="l1OptionsBox"></div>
-                </div>
-                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                    <button class="btn btn-outline" onclick="l1PrevQuestion()">↩ السابق</button>
-                    <button class="btn btn-gold" onclick="l1UseHint()">💡 حذف إجابة (-4 )</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="screen" id="level2Screen">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-outline" style="padding:6px 14px;" onclick="goHome()">🏠 الرئيسية</button>
-            <h3 id="l2CityTitle" style="color:#1b4332;">
- زيتونة القدس</h3>
-            <span id="l2CityProgress" style="background:#dcfce7; color:#15803d; padding:4px 10px; border-radius:12px; font-weight:bold; font-size:0.85rem;">مدينة 1 / 20</span>
-        </div>
-        <div class="cw-grid" id="cwGrid"></div>
-        <div class="cw-clues" id="cwClues"></div>
-        <div style="display:flex; gap:8px; justify-content:center; margin-top:6px;">
-            <button class="btn btn-gold" style="padding:8px 14px; font-size:0.9rem;" onclick="l2RevealLetter()">💡 كشف حرف (-10 )</button>
-            <button class="btn btn-outline" style="padding:8px 14px; font-size:0.9rem;" onclick="l2ClearSelected()">🗑️ مسح المحدد</button>
-        </div>
-        <div class="keyboard" id="cwKeyboard"></div>
-    </div>
-
-    <div class="footer-note">إنتاج وتطوير المبرمجة أرين النجار ✨ 2026 — الهمزات تُكتب ألفاً بدون همزة (ا)</div>
-</div>
-
-<button class="settings-btn" onclick="toggleSettings()">⚙️</button>
-
-<div class="modal-overlay" id="nameModal">
-    <div class="modal-box">
-        <h2 style="color:#0d47a1; margin-bottom:10px;">🇵🇸 أهلاً بك في كنوز فلسطين</h2>
-        <p style="color:#475569; margin-bottom:15px;">اكتب اسمك ليظهر على بطاقات التهنئة عند إتمام كل مدينة:</p>
-        <input type="text" id="playerNameInput" placeholder="اكتب اسمك هنا..." style="width:100%; padding:12px; border:2px solid #90caf9; border-radius:12px; font-size:1.05rem; text-align:center; margin-bottom:15px;">
-        <button class="btn btn-blue" style="width:100%;" onclick="savePlayerName()">حفظ والبدء 🚀</button>
-    </div>
-</div>
-
-<div class="modal-overlay" id="winModal">
-    <div class="modal-box" style="border-color:#22c55e;">
-        <div style="font-size:3rem; margin-bottom:8px;">🎉🏆🇵🇸</div>
-        <h2 style="color:#15803d; margin-bottom:8px;" id="winTitle">مبارك يا بطل!</h2>
-        <p id="winMessage" style="color:#334155; line-height:1.6; background:#f0fdf4; padding:12px; border-radius:12px; margin-bottom:16px; font-weight:bold;"></p>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-            <button class="btn btn-gold" onclick="shareVictory()">📤 مشاركة التهنئة مع الأصدقاء</button>
-            <button class="btn btn-green" onclick="closeWinAndContinue()">الانتقال للمدينة التالية ⬅️</button>
-        </div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="settingsModal">
-    <div class="modal-box">
-        <h3 style="color:#0d47a1; margin-bottom:15px;">⚙️ إعدادات اللعبة</h3>
-        <div style="text-align:right; margin-bottom:12px;">
-            <label style="font-weight:bold; display:block; margin-bottom:6px;">📱 وضع العرض (طولي / عرضي):</label>
-            <div style="display:flex; gap:6px;">
-                <button class="btn btn-outline" style="flex:1; padding:8px; font-size:0.85rem;" onclick="setOrientation('auto')">تلقائي</button>
-                <button class="btn btn-outline" style="flex:1; padding:8px; font-size:0.85rem;" onclick="setOrientation('portrait')">طولي 📱</button>
-                <button class="btn btn-outline" style="flex:1; padding:8px; font-size:0.85rem;" onclick="setOrientation('landscape')">عرضي 💻</button>
-            </div>
-        </div>
-        <div style="text-align:right; margin-bottom:12px;">
-            <label style="font-weight:bold; display:block; margin-bottom:4px;">🔍 حجم الشاشة (Zoom):</label>
-            <input type="range" min="0.75" max="1.2" step="0.05" value="1" style="width:100%;" oninput="setZoom(this.value)">
-        </div>
-        <div style="text-align:right; margin-bottom:15px;">
-            <label style="font-weight:bold; display:block; margin-bottom:4px;">🎵 صوت الموسيقى الخارجية:</label>
-            <div style="display:flex; align-items:center; gap:10px;">
-                <button class="btn btn-blue" style="padding:6px 12px; font-size:0.85rem;" id="musicToggleBtn" onclick="toggleMusic()">إيقاف / تشغيل</button>
-                <input type="range" min="0" max="1" step="0.1" value="0.6" style="flex:1;" oninput="setMusicVolume(this.value)">
-            </div>
-        </div>
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <button class="btn btn-outline" style="flex:1; padding:10px;" onclick="changeNamePrompt()">تغيير الاسم ✏️</button>
-            <button class="btn btn-outline" style="flex:1; padding:10px; color:#dc2626; border-color:#fca5a5;" onclick="resetAllProgress()">تصفير اللعبة 🔄</button>
-        </div>
-        <button class="btn btn-blue" style="width:100%;" onclick="toggleSettings()">إغلاق</button>
-    </div>
-</div>
-<script>
-const level1Data = [
-  { city: "القدس الشريف", questions: [
-    { q: "ما هو أولى القبلتين وثالث الحرمين الشريفين؟", o: ["المسجد الأقصى", "المسجد النبوي", "المسجد الإبراهيمي"], c: 0, type: "دين" },
-    { q: "في أي عام تم فتح القدس في عهد عمر بن الخطاب؟", o: ["15 هـ", "20 هـ", "10 هـ"], c: 0, type: "تاريخ" },
-    { q: "أي من المعالم التراثية يقع داخل حرم المسجد الأقصى؟", o: ["قبة الصخرة", "قصر هشام", "برج الساعة"], c: 0, type: "تراث" },
-    { q: "ما هي العادة التراثية الشهيرة المقدسية في رمضان؟", o: ["مدفع رمضان من برج اللقلق", "صناعة الصابون", "سباق الخيول"], c: 0, type: "عادات" },
-    { q: "أي جبل يطل على المسجد الأقصى من الجهة الشرقية؟", o: ["جبل الزيتون", "جبل الكرمل", "جبل جرزيم"], c: 0, type: "جغرافيا" }
-  ]},
-  { city: "حيفا", questions: [
-    { q: "ما هو الجبل الشامخ الذي تقوم عليه مدينة حيفا؟", o: ["جبل الكرمل", "جبل عيبال", "جبل الشيخ"], c: 0, type: "جغرافيا" },
-    { q: "تتميز حيفا بوجود دير تراثي قديم شهير هو:", o: ["دير مار إلياس", "دير القديس جورج", "دير اللاتين"], c: 0, type: "تراث" },
-    { q: "ما هي الحدائق العالمية المدرجة التي تشتهر بها مدينة حيفا؟", o: ["الحدائق البهائية", "حدائق بابل", "حدائق المنتزه"], c: 0, type: "معالم" },
-    { q: "أي عام شهد النكبة الكبرى وتهجير معظم سكان حيفا؟", o: ["1948م", "1967م", "1936م"], c: 0, type: "تاريخ" },
-    { q: "مسجد تاريخي شهير في حيفا بناه الحاكم ظاهر العمر:", o: ["المسجد الكبير (الجرينة)", "المسجد العمري", "الجامع الأبيض"], c: 0, type: "دين" }
-  ]},
-  { city: "يافا", questions: [
-    { q: "بماذا اشتهرت مدينة يافا عالمياً على مر العصور؟", o: ["زراعة البرتقال الفاخر", "صناعة الزجاج", "زراعة التمور"], c: 0, type: "تراث" },
-    { q: "ما هو المعلم المعماري الشهير الذي يتوسط ساحة يافا الرئيسية؟", o: ["برج الساعة العثماني", "قصر الباشا", "خان العمدان"], c: 0, type: "تاريخ" },
-    { q: "ما هو اللقب الشعري الذي أُطلق على مدينة يافا؟", o: ["عروس البحر", "جبل النار", "مدينة القمر"], c: 0, type: "عادات" },
-    { q: "مسجد أثري عريق في يافا يُعد من أقدم مساجدها الساحلية:", o: ["مسجد المحمودية", "مسجد الجزار", "المسجد الأقصى"], c: 0, type: "دين" },
-    { q: "على أي بحر تطل مدينة يافا التاريخية؟", o: ["البحر الأبيض المتوسط", "البحر الميت", "البحر الأحمر"], c: 0, type: "جغرافيا" }
-  ]},
-  { city: "الخليل", questions: [
-    { q: "ما هو المعلم الديني الأبرز في مدينة الخليل؟", o: ["المسجد الإبراهيمي", "كنيسة المهد", "مسجد بلال"], c: 0, type: "دين" },
-    { q: "بماذا سميت مدينة الخليل قديماً نسبة إلى بانيها؟", o: ["قرية أربع", "يبوس", "شكيم"], c: 0, type: "تاريخ" },
-    { q: "ما هي الصناعة الحرفية التقليدية التي تشتهر بها الخليل؟", o: ["صناعة الزجاج والخزف", "صناعة السفن", "صناعة الحرير"], c: 0, type: "تراث" },
-    { q: "ما هو اللقب الشهير الذي يُطلق على مدينة الخليل لكرم أهلها؟", o: ["مدينة لا ينام فيها جائع", "مدينة السلام", "بوابة السماء"], c: 0, type: "عادات" },
-    { q: "أين تقع مدينة الخليل جغرافياً في فلسطين؟", o: ["جنوب الضفة الغربية", "أقصى الشمال", "على الساحل"], c: 0, type: "جغرافيا" }
-  ]},
-  { city: "غزة هاشم", questions: [
-    { q: "لماذا تُلقب مدينة غزة بـ (غزة هاشم)؟", o: ["نسبة لهاشم بن عبد مناف", "نسبة لقائد مملوكي", "نسبة لنهر يجري فيها"], c: 0, type: "تاريخ" },
-    { q: "ما هو أكبر وأقدم مسجد في مدينة غزة؟", o: ["المسجد العمري الكبير", "مسجد ابن عثمان", "مسجد السيد هاشم"], c: 0, type: "دين" },
-    { q: "ما هو القصر الأثري الشهير في البلدة القديمة بغزة؟", o: ["قصر الباشا", "قصر هشام", "قصر الحمراء"], c: 0, type: "تراث" },
-    { q: "ما هي الأكلة الشعبية التراثية الأشهر في مدينة غزة؟", o: ["السماقية والقدرة الغزاوية", "المسخن", "المقلوبة النابلسية"], c: 0, type: "عادات" },
-    { q: "في أي جهة من فلسطين تقع مدينة غزة؟", o: ["الجنوب الغربي على الساحل", "الشمال الشرقي", "الوسط الجبلي"], c: 0, type: "جغرافيا" }
-  ]},
-  { city: "نابلس", questions: [
-    { q: "بين أي جبلين تقع مدينة نابلس؟", o: ["جرزيم وعيبال", "الكرمل والطور", "الشيخ والجرمق"], c: 0, type: "جغرافيا" },
-    { q: "ما هو اللقب الذي أُطلق على نابلس لصمودها وتاريخها؟", o: ["جبل النار", "عروس الشمال", "أم الربيعين"], c: 0, type: "تاريخ" },
-    { q: "ما هي الحلوى التراثية الأشهر التي تنفرد بها نابلس؟", o: ["الكنافة النابلسية", "البقلاوة", "المعمول"], c: 0, type: "عادات" },
-    { q: "ما هي الصناعة العريقة التي اشتهرت بها مصابن نابلس؟", o: ["صابون زيت الزيتون", "العطور", "الورق"], c: 0, type: "تراث" },
-    { q: "ما هو المسجد التاريخي الكبير في وسط البلدة القديمة بنابلس؟", o: ["الجامع الصلاحي الكبير", "مسجد النصر", "مسجد الخضراء"], c: 0, type: "دين" }
-  ]},
-  { city: "عكا", questions: [
-    { q: "ما هو المعلم الدفاعي الشهير الذي يحيط بمدينة عكا القديمة؟", o: ["أسوار عكا التاريخية", "قلعة برقوق", "برج داود"], c: 0, type: "تراث" },
-    { q: "من هو القائد الذي صمد في عكا وهزم نابليون عام 1799م؟", o: ["أحمد باشا الجزار", "ظاهر العمر", "صلاح الدين"], c: 0, type: "تاريخ" },
-    { q: "ما هو أشهر مسجد تاريخي في مدينة عكا؟", o: ["مسجد الجزار", "المسجد الأبيض", "مسجد البحر"], c: 0, type: "دين" },
-    { q: "ما هو الخان الأثري الشهير في عكا الذي يضم أعمدة جرانيتية؟", o: ["خان العمدان", "خان التجار", "خان الوكالة"], c: 0, type: "تراث" },
-    { q: "أين تقع مدينة عكا جغرافياً؟", o: ["على الساحل الشمالي لفلسطين", "في غور الأردن", "في صحراء النقب"], c: 0, type: "جغرافيا" }
-  ]},
-  { city: "صفد", questions: [
-    { q: "بماذا تتميز مدينة صفد جغرافياً عن باقي مدن فلسطين؟", o: ["أعلى مدينة في فلسطين ارتفاعاً", "أخفض مدينة في العالم", "تقع على شاطئ البحر"], c: 0, type: "جغرافيا" },
-    { q: "من هو القائد المملوكي الذي حرر صفد وبنى قلعتها؟", o: ["الظاهر بيبرس", "قطز", "قلاوون"], c: 0, type: "تاريخ" },
-    { q: "ما هو المسجد الأثري الشهير في صفد الذي بناه الظاهر بيبرس؟", o: ["الجامع الأحمر", "الجامع العمري", "جامع السوق"], c: 0, type: "دين" },
-    { q: "ما هو المعلم الأثري البارز الذي يعلو قمة مدينة صفد؟", o: ["قلعة صفد", "قصر هشام", "برج اللقلق"], c: 0, type: "تراث" },
-    { q: "ما هو اللقب الذي اشتهرت به صفد لجمال طبيعتها ومناخها؟", o: ["عروس الجليل", "عروس الساحل", "مدينة النخيل"], c: 0, type: "عادات" }
-  ]},
-  { city: "طبريا", questions: [
-    { q: "ما هي البحيرة العذبة التي تقع على ضفافها مدينة طبريا؟", o: ["بحيرة طبريا", "البحر الميت", "بحيرة الحولة"], c: 0, type: "جغرافيا" },
-    { q: "نسبة إلى من سُميت مدينة طبريا بهذا الاسم؟", o: ["الإمبراطور الروماني طيباريوس", "قائد عربي", "ملك كنعاني"], c: 0, type: "تاريخ" },
-    { q: "بماذا اشتهرت طبريا كوجهة علاجية وسياحية تاريخية؟", o: ["حمامات طبريا المعدنية الساخنة", "الكهوف الجليدية", "الغابات الاستوائية"], c: 0, type: "تراث" },
-    { q: "مسجد تاريخي في طبريا بناه ظاهر العمر الزيداني:", o: ["المسجد الزيداني (العمري)", "مسجد الجزار", "مسجد المحمودية"], c: 0, type: "دين" },
-    { q: "ما هي الحرفة التقليدية التي اشتهر بها سكان طبريا؟", o: ["صيد الأسماك من البحيرة", "رعي الإبل", "التعدين"], c: 0, type: "عادات" }
-  ]},
-  { city: "الناصرة", questions: [
-    { q: "ما هي المكانة الدينية البارزة لمدينة الناصرة؟", o: ["نشأ فيها السيد المسيح عليه السلام", "ولد فيها النبي موسى", "دفن فيها النبي يوسف"], c: 0, type: "دين" },
-    { q: "ما هي الكنيسة الكبرى والشهيرة في قلب مدينة الناصرة؟", o: ["كنيسة البشارة", "كنيسة المهد", "كنيسة القيامة"], c: 0, type: "تراث" },
-    { q: "ما هو اللقب الذي يُطلق على مدينة الناصرة في الجليل؟", o: ["عاصمة الجليل", "عروس البحر", "مدينة القمر"], c: 0, type: "جغرافيا" },
-    { q: "ما هو المسجد التاريخي الأقدم في مدينة الناصرة؟", o: ["المسجد الأبيض", "مسجد الجزار", "مسجد النصر"], c: 0, type: "تاريخ" },
-    { q: "بماذا يشتهر السوق القديم في مدينة الناصرة؟", o: ["الحرف اليدوية والبهارات والحلويات", "بيع السفن", "تجارة اللؤلؤ"], c: 0, type: "عادات" }
-  ]},
-  { city: "بيت لحم", questions: [
-    { q: "ما هو الحدث الديني العظيم المرتبط بمدينة بيت لحم؟", o: ["ميلاد السيد المسيح عليه السلام", "الإسراء والمعراج", "فتح مكة"], c: 0, type: "دين" },
-    { q: "ما هي أقدم كنيسة قائمة في فلسطين وتقع في بيت لحم؟", o: ["كنيسة المهد", "كنيسة البشارة", "كنيسة القديس جورج"], c: 0, type: "تراث" },
-    { q: "ما هي الحرفة اليدوية التي يبدع فيها حرفيو بيت لحم؟", o: ["الحفر على خشب الزيتون والصدف", "صناعة الزجاج", "نسج السجاد"], c: 0, type: "عادات" },
-    { q: "ماذا يعني الاسم الكنعاني القديم لبيت لحم (بيت لحمو)؟", o: ["بيت الخبز أو القوت", "بيت الماء", "بيت الجبل"], c: 0, type: "تاريخ" },
-    { q: "أين تقع مدينة بيت لحم بالنسبة لمدينة القدس؟", o: ["إلى الجنوب من القدس مباشرة", "في أقصى الشمال", "على ساحل المتوسط"], c: 0, type: "جغرافيا" }
-  ]},
-  { city: "جنين", questions: [
-    { q: "ما هو السهل الزراعي الخصب الذي تشتهر به مدينة جنين؟", o: ["سهل مرج ابن عامر", "سهل الحولة", "سهل البقاع"], c: 0, type: "جغرافيا" },
-    { q: "ما هو المسجد التاريخي الكبير في وسط مدينة جنين؟", o: ["مسجد فاطمة خاتون", "المسجد العمري", "مسجد الجزار"], c: 0, type: "دين" },
-    { q: "ماذا كان اسم مدينة جنين في العصور الكنعانية القديمة؟", o: ["عين جانيم (عين الجنان)", "يبوس", "عسقلان"], c: 0, type: "تاريخ" },
-    { q: "بماذا تشتهر قرى ومدينة جنين في التراث الزراعي؟", o: ["زراعة البطيخ والزيتون واللوزيات", "زراعة الموز", "زراعة التمور"], c: 0, type: "عادات" },
-    { q: "ما هي القرية الأثرية القريبة من جنين التي تضم كنيسة بيزنطية شهيرة؟", o: ["برقين", "سبسطية", "بتير"], c: 0, type: "تراث" }
-  ]},
-  { city: "طولكرم", questions: [
-    { q: "ما هو أصل تسمية مدينة طولكرم بهذا الاسم؟", o: ["طور كرم (جبل الكروم)", "طول النهر", "طريق القوافل"], c: 0, type: "تاريخ" },
-    { q: "أين تقع مدينة طولكرم جغرافياً؟", o: ["شمال غرب الضفة الغربية", "جنوب الخليل", "وسط صحراء النقب"], c: 0, type: "جغرافيا" },
-    { q: "ما هو المعلم التعليمي الزراعي العريق في مدينة طولكرم؟", o: ["جامعة فلسطين التقنية (خضوري)", "جامعة بيرزيت", "الجامعة الإسلامية"], c: 0, type: "تراث" },
-    { q: "ما هو المسجد التاريخي القديم في وسط مدينة طولكرم؟", o: ["المسجد القديم (العمري)", "مسجد الجزار", "مسجد النصر"], c: 0, type: "دين" },
-    { q: "بماذا تشتهر أراضي طولكرم الزراعية في التراث الفلسطيني؟", o: ["الحمضيات والزيتون والجوافة", "النخيل", "التفاح الجبلي"], c: 0, type: "عادات" }
-  ]},
-  { city: "قلقيلية", questions: [
-    { q: "ما هو المعلم الترفيهي الفريد الذي تتميز به قلقيلية في الضفة الغربية؟", o: ["حديقة الحيوانات الوطنية", "متحف البحار", "القلعة المائية"], c: 0, type: "تراث" },
-    { q: "بماذا تشتهر مدينة قلقيلية زراعياً على مستوى فلسطين؟", o: ["زراعة الجوافة والحمضيات", "زراعة القمح", "زراعة العنب الخليلي"], c: 0, type: "عادات" },
-    { q: "ماذا كان اسم قلقيلية في العصر الروماني؟", o: ["كاليكاليا", "نيابوليس", "إيلياء"], c: 0, type: "تاريخ" },
-    { q: "أين تقع مدينة قلقيلية جغرافياً؟", o: ["على الطرف الغربي للضفة الغربية", "في أقصى الجنوب", "على شاطئ البحر الميت"], c: 0, type: "جغرافيا" },
-    { q: "ما هو المسجد التاريخي البارز في وسط مدينة قلقيلية؟", o: ["مسجد السوق القديم", "المسجد الإبراهيمي", "مسجد المحمودية"], c: 0, type: "دين" }
-  ]},
-  { city: "أريحا", questions: [
-    { q: "بماذا تتميز مدينة أريحا تاريخياً وجغرافياً عن مدن العالم؟", o: ["أقدم مدينة مأهولة وأخفضها", "أعلى مدينة في العالم", "أكبر مدينة ساحلية"], c: 0, type: "جغرافيا" },
-    { q: "ما هو القصر الأموي الأثري الشهير في مدينة أريحا؟", o: ["قصر هشام بن عبد الملك", "قصر الباشا", "قصر الحمراء"], c: 0, type: "تراث" },
-    { q: "ما هو الجبل التاريخي المطل على أريحا ويرتبط بقصة السيد المسيح؟", o: ["جبل القرنطل (الأربعين)", "جبل عيبال", "جبل الكرمل"], c: 0, type: "دين" },
-    { q: "ما هو اللقب الشعري الذي تُعرف به مدينة أريحا؟", o: ["مدينة القمر", "جبل النار", "عروس البحر"], c: 0, type: "تاريخ" },
-    { q: "ما هي الثمار الاستوائية التي تشتهر أريحا بزراعتها؟", o: ["التمور (المجهول) والموز", "التفاح والكرز", "اللوز"], c: 0, type: "عادات" }
-  ]},
-  { city: "رام الله والبيرة", questions: [
-    { q: "أين تقع مدينتا رام الله والبيرة جغرافياً؟", o: ["وسط الضفة الغربية شمال القدس", "على ساحل البحر المتوسط", "في صحراء النقب"], c: 0, type: "جغرافيا" },
-    { q: "ما هو الصرح الثقافي الذي يضم ضريح شاعر فلسطين الكبير في رام الله؟", o: ["متحف محمود درويش", "قصر هشام", "خان العمدان"], c: 0, type: "تراث" },
-    { q: "ما هو المسجد التاريخي الذي يربط بين وسط رام الله والبيرة؟", o: ["مسجد جمال عبد الناصر", "المسجد العمري", "مسجد الجزار"], c: 0, type: "دين" },
-    { q: "ما هو الاسم التاريخي القديم لمدينة البيرة؟", o: ["بيروت (البئر)", "يبوس", "شكيم"], c: 0, type: "تاريخ" },
-    { q: "بماذا تشتهر رام الله والبيرة في المشهد الثقافي المعاصر؟", o: ["المراكز الثقافية والمسارح والمهرجانات", "صناعة السفن", "صيد اللؤلؤ"], c: 0, type: "عادات" }
-  ]},
-  { city: "اللد", questions: [
-    { q: "ما هو المعلم الديني الشهير في اللد الذي يجمع مسجداً وكنيسة جنباً إلى جنب؟", o: ["المسجد العمري وكنيسة مار جرجس", "المسجد الأقصى وكنيسة القيامة", "مسجد الجزار وكنيسة البشارة"], c: 0, type: "دين" },
-    { q: "ما هو الجسر المملوكي الأثري الشهير في مدينة اللد؟", o: ["جسر جنداس", "جسر الملك حسين", "جسر بنات يعقوب"], c: 0, type: "تراث" },
-    { q: "أين تقع مدينة اللد جغرافياً في فلسطين؟", o: ["في السهل الساحلي الأوسط", "في أقصى الشمال", "على ضفاف البحر الميت"], c: 0, type: "جغرافيا" },
-    { q: "من هو الصحابي الذي أقام في اللد بعد فتحها في عهد عمر بن الخطاب؟", o: ["عمرو بن العاص", "خالد بن الوليد", "أبو عبيدة"], c: 0, type: "تاريخ" },
-    { q: "بماذا اشتهرت مدينة اللد في التراث الشعبي الفلسطيني؟", o: ["سوق الاثنين الأسبوعي وبساتين الزيتون", "صناعة السفن", "رعي الإبل"], c: 0, type: "عادات" }
-  ]},
-  { city: "الرملة", questions: [
-    { q: "من هو الخليفة الأموي الذي أسس مدينة الرملة؟", o: ["سليمان بن عبد الملك", "عمر بن عبد العزيز", "الوليد بن عبد الملك"], c: 0, type: "تاريخ" },
-    { q: "ما هو البرج الأثري الشهير الذي يُعد رمزاً لمدينة الرملة؟", o: ["برج المسجد الأبيض", "برج الساعة", "برج اللقلق"], c: 0, type: "تراث" },
-    { q: "ما هو المعلم المائي الجوفي الفريد في مدينة الرملة؟", o: ["بركة العنزية (الأقواس)", "عين السلطان", "نبع الفوار"], c: 0, type: "تراث" },
-    { q: "ما هو المسجد الكبير الأثري الذي يتوسط مدينة الرملة؟", o: ["المسجد  الكبير", "مسجد المحمودية", "مسجد الجزار"], c: 0, type: "دين" },
-    { q: "أين تقع مدينة الرملة جغرافياً؟", o: ["في السهل الساحلي الأوسط قرب اللد", "في الجليل الأعلى", "في غور الأردن"], c: 0, type: "جغرافيا" }
-  ]},
-  { city: "بئر السبع", questions: [
-    { q: "ما هي المكانة الجغرافية لمدينة بئر السبع في فلسطين؟", o: ["عاصمة النقب وأكبر مدنه", "عاصمة الجليل", "ميناء على المتوسط"], c: 0, type: "جغرافيا" },
-    { q: "ما هو المسجد العثماني التاريخي الشهير في بئر السبع؟", o: ["المسجد الكبير في بئر السبع", "المسجد الأقصى", "مسجد الجزار"], c: 0, type: "دين" },
-    { q: "لماذا سُميت بئر السبع بهذا الاسم تاريخياً؟", o: ["نسبة لسبع آبار مياه قديمة", "نسبة لسبعة جبال", "نسبة لسبع قبائل"], c: 0, type: "تاريخ" },
-    { q: "ما هي العادات الأصيلة التي يشتهر بها أهل بئر السبع والنقب؟", o: ["الكرم البدوي ومجالس القهوة العربية", "صيد الأسماك", "زراعة الحمضيات"], c: 0, type: "عادات" },
-    { q: "ما هو السوق الشعبي التراثي الشهير في بئر السبع؟", o: ["سوق الخميس البدوي", "سوق خان الزيت", "سوق البازار"], c: 0, type: "تراث" }
-  ]},
-  { city: "بيسان الحصينة", questions: [
-    { q: "أين تقع مدينة بيسان جغرافياً؟", o: ["في غور الأردن الشمالي", "على ساحل البحر المتوسط", "في جبال الخليل"], c: 0, type: "جغرافيا" },
-    { q: "ما هو المعلم الأثري الروماني الضخم في مدينة بيسان؟", o: ["المدرج الروماني والمدينة الأثرية", "قصر هشام", "قلعة برقوق"], c: 0, type: "تراث" },
-    { q: "ماذا أُطلق على بيسان في العصر الروماني ضمن مدن الديكابوليس؟", o: ["سكيثوبوليس", "نيابوليس", "إيلياء"], c: 0, type: "تاريخ" },
-    { q: "ما هو المسجد التاريخي القديم في وسط مدينة بيسان؟", o: ["المسجد الأربعيني", "مسجد الجزار", "مسجد المحمودية"], c: 0, type: "دين" },
-    { q: "بماذا اشتهرت بيسان في التراث الزراعي لكثرة ينابيعها؟", o: ["وفرة المياه وبساتين النخيل والحمضيات", "زراعة التفاح", "الزراعة البعلية الجبلية"], c: 0, type: "عادات" }
-  ]}
-];
-
-const level2Data = [
-  {
-    "city": "القدس",
-    "title": "زهرة المدائن",
-    "rows": 6,
-    "cols": 6,
-    "words": [
-      { "word": "الكعك", "clue": "مخبوز مقدسي شهير بالسمسم يُؤكل صباحاً عند باب العمود", "row": 1, "col": 1, "dir": "H" },
-      { "word": "الاقصى", "clue": "أولى القبلتين وثالث الحرمين الشريفين في القدس", "row": 1, "col": 1, "dir": "V" },
-      { "word": "كنيسة", "clue": "معلم ديني مسيحي تاريخي في القدس مثل القيامة", "row": 1, "col": 3, "dir": "V" }
-    ]
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["VideoGame", "SoftwareApplication"],
+  "name": "كنوز فلسطين - رحلة وتحدي",
+  "author": {
+    "@type": "Person",
+    "name": "أرين النجار"
   },
-  {
-    "city": "حيفا",
-    "title": "لؤلؤة الكرمل",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "السمك", "clue": "أكمل المثل: لا تشتري ... بالمي", "row": 1, "col": 1, "dir": "H" },
-      { "word": "السفينة", "clue": "وسيلة نقل بحرية قديمة كانت ترسو في ميناء حيفا", "row": 1, "col": 1, "dir": "V" },
-      { "word": "كرمل", "clue": "الجبل الشامخ الذي تقوم عليه مدينة حيفا", "row": 1, "col": 5, "dir": "V" }
-    ]
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Web, Android, iOS",
+  "description": "لعبة ثقافية وتراثية تفاعلية في مدن فلسطين التاريخية.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
   },
-  {
-    "city": "يافا",
-    "title": "بوابة البحر",
-    "rows": 8,
-    "cols": 8,
-    "words": [
-      { "word": "البرتقال", "clue": "فاكهة شتوية ذهبية اشتهرت بها بيارات يافا عالمياً", "row": 1, "col": 0, "dir": "H" },
-      { "word": "البحر", "clue": "حزورة: أزرق كبير فيه خير كثير بنشربش ميته وبيركب فوقه الكبير والصغير؟", "row": 1, "col": 0, "dir": "V" },
-      { "word": "قمر", "clue": "حزورة: رغيف خبز أبيض معلق بالسما بينور الليل وبيروح بالضحى؟", "row": 1, "col": 5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "الخليل",
-    "title": "مدينة الآباء",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "العنب", "clue": "فاكه اولها حصرم ونهايتها زبيب ", "row": 1, "col": 1, "dir": "H" },
-      { "word": "الابرة", "clue": "حزورة: شئ له عين واحدة ولا يرى؟", "row": 1, "col": 1, "dir": "V" },
-      { "word": "بلح", "clue": "ثمر النخيل قبل أن ينضج ويصبح تمراً", "row": 1, "col": 5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "غزة",
-    "title": "بوابة الجنوب",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "الشمس", "clue": "حزورة: طبق ذهب بالسما بيدفي الدنيا كلها وما حدا بيقدر يطلع فيه؟", "row": 1, "col": 1, "dir": "H" },
-      { "word": "الفخار", "clue": "أواني طينية حمراء تُصنع باليد وتُبرد الماء في الصيف", "row": 1, "col": 1, "dir": "V" },
-      { "word": "صبر", "clue": "أكمل المثل: الـ... مفتاح الفرج", "row":7, "col": 1, "dir": "H" }
-    ]
-  },
-  {
-    "city": "نابلس",
-    "title": "جبل النار",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "الصابون", "clue": "مكعبات بيضاء من زيت الزيتون تشتهر بها معاصر نابلس", "row": 1, "col": 0, "dir": "H" },
-      { "word": "البصل", "clue": "حزورة: لابس مية قميص وقشوره بتبكي اللي بيقشره؟", "row": 1, "col": 0, "dir": "V" },
-      { "word": "نار", "clue": "لقب مدينة نابلس التاريخي: جبل الـ...", "row": 1, "col": 6, "dir": "V" }
-    ]
-  },
-  {
-    "city": "عكا",
-    "title": "مدينة الأسوار",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "السور", "clue": "حزورة: حزام حجري عالي بيحمي المدينة من البحر والغزاة؟", "row": 1, "col": 1, "dir": "H" },
-      { "word": "الشبكة", "clue": "أكمل المثل: رزق الهبل على المجانين ورزق البحر على...", "row": 1, "col": 1, "dir": "V" },
-      { "word": "رمل", "clue": "حبات ناعمة صفراء تغطي شواطئ البحار", "row": 1, "col": 5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "الناصرة",
-    "title": "زهرة الجليل",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "الخبز", "clue": "أكمل المثل: اعطي ... لخبازه ولو أكل نصه", "row": 1, "col": 1, "dir": "H" },
-      { "word": "البيضة", "clue": "حزورة: قبة بيضا ما الها باب جواها ذهب وفضة بدون حساب؟", "row": 1, "col": 1, "dir": "V" },
-      { "word": "زيت", "clue": "سائل ذهبي يُعصر من ثمار الزيتون المباركة", "row": 1, "col": 5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "بيت لحم",
-    "title": "مهد السلام",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "الزيتون", "clue": "شجرة مباركة معمرة بيصنعوا من خشبها أجمل التحف ببيت لحم", "row": 1, "col": 0, "dir": "H" },
-      { "word": "الشمعة", "clue": "حزورة: بتحرق حالها عشان تضوي لغيرها؟", "row": 1, "col": 0, "dir": "V" },
-      { "word": "نور", "clue": "ضوء يبدد الظلام، وفي بيت لحم ولد رسول السلام", "row": 1, "col": 6, "dir": "V" }
-    ]
-  },
-  {
-    "city": "جنين",
-    "title": "عروس المرج",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "البطيخ", "clue": "حزورة: قبة خضرا وسكانها سود وبتتاكل بالصيف؟", "row": 1, "col": 1, "dir": "H" },
-      { "word": "القمح", "clue": "أكمل المثل: اللي بيزرع ... بيحصد خير", "row": 1, "col": 1, "dir": "V" },
-      { "word": "خيل", "clue": "حيوان عربي أصيل يرمز للفروسية والشجاعة", "row": 1, "col": 6, "dir": "V" }
-    ]
-  },
-  {
-    "city": "طولكرم",
-    "title": "بلد الكروم",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "الزيت", "clue": "أكمل المثل: كول ... وانطح الحيط", "row": 1, "col": 1, "dir": "H" },
-      { "word": "المطر", "clue": "حزورة: بينزل من السما وبيسقي الأرض وبيفرح الفلاح؟", "row": 1, "col": 1, "dir": "V" },
-      { "word": "تين", "clue": "فاكهة صيفية حلوة بتتجفف وبتنعمل قطين", "row": 1, "col": 5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "رام الله",
-    "title": "عروس المصايف",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "الدبكة", "clue": "رقصة شعبية فلسطينية بتجمع الشباب على صوت الشبابة والمجوز", "row": 1, "col": 1, "dir": "H" },
-      { "word": "القهوة", "clue": "أكمل المثل: فنجان ... ولا غدا", "row": 1, "col": 1, "dir": "V" },
-      { "word": "كرم", "clue": "صفة الجود والضيافة التي يشتهر بها أهل فلسطين", "row":1, "col":5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "صفد",
-    "title": "عروس الجليل",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "القلعة", "clue": "بناء حجري عالي على قمة جبل صفد بيطل على كل الجليل", "row": 1, "col": 1, "dir": "H" },
-      { "word": "الثلج", "clue": "حزورة: أبيض مثل القطن بينزل من السما بالشتا وبيدوب لما تطلع الشمس؟", "row": 1, "col": 1, "dir": "V" },
-      { "word": "عسل", "clue": "أكمل المثل: ان كان حبيبك ... لا تلحسه كله", "row": 1, "col":5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "طبريا",
-    "title": "لؤلؤة البحيرة",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "البحيرة", "clue": "مية حلوة كبيرة في طبريا بيصيدوا منها السمك", "row": 1, "col": 0, "dir": "H" },
-      { "word": "المشط", "clue": "أشهر نوع سمك بتشتهر فيه طبريا واسمه على اسم أداة بنسرح فيها الشعر", "row": 1, "col": 0, "dir": "V" },
-      { "word": "حوت", "clue": "أضخم الكائنات البحرية التي تعيش في المحيطات", "row": 1, "col": 3, "dir": "V" }
-    ]
-  },
-  {
-    "city": "قلقيلية",
-    "title": "عاصمة الجوافة",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "الجوافة", "clue": "فاكهة خضرا ريحتها حلوة ومشهورة فيها مدينة قلقيلية", "row": 1, "col": 0, "dir": "H" },
-      { "word": "الاسد", "clue": "أكمل المثل: ان غاب القط العب يا فار وان زأر ... سكتت الغابة", "row": 1, "col": 0, "dir": "V" },
-      { "word": "فل", "clue": "زهرة بيضاء صغيرة ذات رائحة عطرية زكية", "row": 1, "col": 5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "أريحا",
-    "title": "مدينة القمر",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "التمر", "clue": "ثمر حلو بيطلع على شجر النخيل العالي في أريحا", "row": 1, "col": 1, "dir": "H" },
-      { "word": "النخلة", "clue": "حزورة: عمتي طويلة وراسها أخضر وطرحها حلو مثل السكر؟", "row": 1, "col": 1, "dir": "V" },
-      { "word": "موز", "clue": "فاكهة صفراء استوائية تشتهر أريحا والأغوار بزراعتها", "row": 1, "col": 4, "dir": "V" }
-    ]
-  },
-  {
-    "city": "اللد",
-    "title": "بوابة السهل",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "القطار", "clue": "وسيلة سفر قديمة بتمشي على سكة حديد وكانت تمر من محطة اللد", "row": 1, "col": 1, "dir": "H" },
-      { "word": "الجسر", "clue": "ممر حجري قديم فوق المية بناه الظاهر بيبرس في اللد", "row": 1, "col": 1, "dir": "V" },
-      { "word": "طير", "clue": "كائن له جناحان يحلق بهما في السماء", "row": 1, "col": 4, "dir": "V" }
-    ]
-  },
-  {
-    "city": "الرملة",
-    "title": "عاصمة الجند",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "البرج", "clue": "بناء حجري عالي ومربع في المسجد الأبيض بالرملة", "row": 1, "col": 1, "dir": "H" },
-      { "word": "الرمل", "clue": "حزورة: حبات ناعمة صفرا على الشط وبالصحرا بتقدرش تعدها بإيدك؟", "row": 1, "col": 1, "dir": "V" },
-      { "word": "جبل", "clue": "أكمل المثل: يا ... ما يهزك ريح", "row": 1, "col": 5, "dir": "V" }
-    ]
-  },
-  {
-"city": "بئر السبع",
-    "title": "عاصمة النقب",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "البئر", "clue": "حفرة عميقة بالأرض بنطلع منها مية عذبة ومنها اجا اسم بئر السبع", "row": 1, "col": 1, "dir": "H" },
-      { "word": "الجمل", "clue": "حزورة: سفينة الصحراء صبور عالعطش وبيمشي بالرمل بدون ما يغرز؟", "row": 1, "col": 1, "dir": "V" },
-      { "word": "رمال", "clue": "تغطي صحراء النقب الواسعة في جنوب فلسطين", "row": 1, "col": 5, "dir": "V" }
-    ]
-  },
-  {
-    "city": "بيسان",
-    "title": "سيدة الغور",
-    "rows": 7,
-    "cols": 7,
-    "words": [
-      { "word": "السنبلة", "clue": "حزورة: أم ذهبية واقفة بالحقل شايلة عشرات حبات القمح؟ ", "row": 1, "col": 0, "dir": "H" },
-      { "word": "الجمال", "clue": "صفة تشتهر بها بساتين بيسان", "row": 1, "col": 0, "dir": "V" },
-      { "word": "نبع", "clue": "شئ تخرج منه المياه العذبة لتسقي البساتين", "row": 1, "col": 3, "dir": "V" }
-    ]
-  }
-];
-let state = {
-  playerName: "رحّالة فلسطين",
-  score: 0,
-  l1City: 0,
-  l1Q: 0,
-  l1CompletedCities: [],
-  l1SolvedQ: [],
-  l1Streak: 0,
-  l1CityErrors: 0,
-  l2Unlocked: false,
-  l2City: 0,
-  l2CompletedCities: [],
-  l2FinalRewardClaimed: false,
-  orientation: "auto",
-  zoom: 1,
-  musicMuted: false,
-  musicVol: 0.6
-};
-
-let l1Attempts = 0;
-let l1Transitioning = false;
-let l2Grid = [];
-let l2WordsState = [];
-let l2Selected = { r: -1, c: -1, wordIdx: 0 };
-let l2CityCompleting = false;
-let lastWinShareText = "";
-let pendingNextAction = null;
-let audioCtx = null;
-
-function normalizeAr(ch) {
-  if (!ch) return "";
-  return String(ch)
-    .trim()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه");
-}
-
-function showToast(msg) {
-  const el = document.getElementById("toastBox");
-  if (!el) return;
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => {
-    el.style.display = "none";
-  }, 2400);
-}
-
-function saveState() {
-  try {
-    localStorage.setItem("konozPalestineState_v2", JSON.stringify(state));
-  } catch (_) {}
-}
-
-function loadState() {
-  let savedRaw = null;
-  try {
-    savedRaw = localStorage.getItem("konozPalestineState_v2");
-    if (savedRaw) {
-      const parsed = JSON.parse(savedRaw);
-      if (parsed && typeof parsed === "object") Object.assign(state, parsed);
-    }
-  } catch (_) {}
-
-  applySettingsUI();
-  updateHubUI();
-
-  if (!savedRaw) {
-    const modal = document.getElementById("nameModal");
-    const input = document.getElementById("playerNameInput");
-    if (input) input.value = "";
-    if (modal) modal.style.display = "flex";
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "ratingCount": "145",
+    "bestRating": "5",
+    "worstRating": "1"
   }
 }
-
-function initAudioSystem() {
-  if (!audioCtx) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) audioCtx = new AudioCtx();
-  }
-  if (audioCtx && audioCtx.state === "suspended") {
-    return audioCtx.resume().catch(() => {});
-  }
-  return Promise.resolve();
-}
-
-function playTone(freq, startOffset, duration, volScale = 0.16) {
-  if (state.musicMuted || !audioCtx || audioCtx.state !== "running") return;
-  const start = audioCtx.currentTime + startOffset;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  const vol = Math.max(0.001, (state.musicVol || 0.6) * volScale);
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(freq, start);
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.linearRampToValueAtTime(vol, start + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(start);
-  osc.stop(start + duration + 0.02);
-}
-
-function playUiFeedback(type) {
-  if (state.musicMuted) return;
-  initAudioSystem().then(() => {
-    if (state.musicMuted || !audioCtx || audioCtx.state !== "running") return;
-    if (type === "correct") {
-      playTone(520, 0, 0.11, 0.18);
-      playTone(690, 0.09, 0.16, 0.18);
-    } else if (type === "wrong") {
-      playTone(230, 0, 0.13, 0.18);
-      playTone(165, 0.11, 0.18, 0.18);
-    } else if (type === "cityWin") {
-      playTone(520, 0, 0.11, 0.18);
-      playTone(650, 0.09, 0.11, 0.18);
-      playTone(780, 0.18, 0.22, 0.2);
-    }
-  });
-}
-
-function playCorrectSound() { playUiFeedback("correct"); }
-function playWrongSound() { playUiFeedback("wrong"); }
-function playCityWinSound() { playUiFeedback("cityWin"); }
-function startBgMusic() {
-  initAudioSystem();
-  const audio = document.getElementById("bgMusic");
-  if (!audio) return;
-  audio.volume = state.musicVol;
-  if (state.musicMuted) {
-    audio.pause();
-    return;
-  }
-  audio.play().catch(() => {});
-}
-
-document.addEventListener("pointerdown", () => {
-  startBgMusic();
-}, { once: true });
-
-function toggleMusic() {
-  state.musicMuted = !state.musicMuted;
-  startBgMusic();
-  saveState();
-  showToast(state.musicMuted ? "🔇 تم كتم الصوت" : "🎵 تم تشغيل الصوت");
-}
-
-function setMusicVolume(val) {
-  state.musicVol = Math.min(1, Math.max(0, parseFloat(val) || 0));
-  state.musicMuted = state.musicVol === 0;
-  startBgMusic();
-  saveState();
-}
-
-function savePlayerName() {
-  const input = document.getElementById("playerNameInput");
-  const val = input ? input.value.trim() : "";
-  state.playerName = val || "رحّالة فلسطين";
-  const modal = document.getElementById("nameModal");
-  if (modal) modal.style.display = "none";
-  saveState();
-  updateHubUI();
-  startBgMusic();
-}
-
-function changeNamePrompt() {
-  toggleSettings();
-  const input = document.getElementById("playerNameInput");
-  const modal = document.getElementById("nameModal");
-  if (input) input.value = state.playerName;
-  if (modal) modal.style.display = "flex";
-}
-
-function resetAllProgress() {
-  if (confirm("هل أنت متأكد من مسح كل التقدم والبدء من جديد؟")) {
-    localStorage.removeItem("konozPalestineState_v2");
-    localStorage.removeItem("secretStoryBought");
-    location.reload();
-  }
-}
-
-function setOrientation(mode) {
-  state.orientation = mode;
-  applySettingsUI();
-  saveState();
-}
-
-function setZoom(val) {
-  state.zoom = parseFloat(val) || 1;
-  applySettingsUI();
-  saveState();
-}
-
-function applySettingsUI() {
-  const shell = document.getElementById("appShell");
-  if (!shell) return;
-  shell.classList.remove("force-portrait", "force-landscape");
-  if (state.orientation === "portrait") shell.classList.add("force-portrait");
-  if (state.orientation === "landscape") shell.classList.add("force-landscape");
-  shell.style.transform = `scale(${state.zoom})`;
-}
-
-function toggleSettings() {
-  const m = document.getElementById("settingsModal");
-  if (!m) return;
-  m.style.display = m.style.display === "flex" ? "none" : "flex";
-}
-
-function switchScreen(id) {
-  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-  const target = document.getElementById(id);
-  if (target) target.classList.add("active");
-}
-
-function goHome() {
-  updateHubUI();
-  switchScreen("hubScreen");
-}
-
-function updateHubUI() {
-  document.getElementById("playerNameDisplay").innerText = state.playerName;
-  document.getElementById("totalScoreDisplay").innerText = state.score;
-  document.getElementById("lvl1ProgressText").innerText = `${state.l1CompletedCities.length} / 20 مدينة`;
-  document.getElementById("lvl2ProgressText").innerText = `${state.l2CompletedCities.length} / 20 مدينة`;
-
-  if (state.l2Unlocked || state.l1CompletedCities.length >= 20) {
-    state.l2Unlocked = true;
-    document.getElementById("lvl2Card").classList.remove("locked");
-    const badge = document.getElementById("lvl2Badge");
-    badge.className = "unlock-banner";
-    badge.innerText = "🔓 مفتوح — المستوى الثاني المتقدم";
-    const btn = document.getElementById("lvl2StartBtn");
-    btn.disabled = false;
-    btn.innerText = "ابدأ المستوى الثاني";
-  }
-}
-
-function startLevel1() {
-  if (typeof level1Data === "undefined" || !level1Data.length) {
-    showToast("⚠️ بيانات المستوى الأول غير محملة!");
-    return;
-  }
-  startBgMusic();
-  switchScreen("level1Screen");
-  renderL1CitiesStrip();
-  loadL1Question();
-}
-
-function renderL1CitiesStrip() {
-  const strip = document.getElementById("l1CitiesStrip");
-  if (!strip) return;
-  strip.innerHTML = "";
-  level1Data.forEach((item, idx) => {
-    const pill = document.createElement("div");
-    pill.className = "city-pill";
-    if (idx === state.l1City) pill.classList.add("active");
-    if (state.l1CompletedCities.includes(idx)) pill.classList.add("done");
-    const title = document.createElement("span");
-    title.textContent = `${idx + 1}. ${item.city}`;
-    const icon = document.createElement("span");
-    icon.textContent = state.l1CompletedCities.includes(idx) ? "✅" : "📍";
-    pill.append(title, icon);
-    strip.appendChild(pill);
-  });
-}
-function loadL1Question() {
-  l1Transitioning = false;
-  if (state.l1City >= level1Data.length) {
-    state.l2Unlocked = true;
-    saveState();
-    goHome();
-    showToast("🎉 مبروك! تم فتح المستوى الثاني (زيتونة فلسطين)!");
-    return;
-  }
-
-  l1Attempts = 0;
-  const cityObj = level1Data[state.l1City];
-  const qObj = cityObj?.questions?.[state.l1Q];
-  if (!cityObj || !qObj) return;
-
-  const titleEl = document.getElementById("l1CityTitle");
-  const streakEl = document.getElementById("l1StreakBadge");
-  const counterEl = document.getElementById("l1QCounter");
-  const typeEl = document.getElementById("l1QType");
-  const textEl = document.getElementById("l1QText");
-  const box = document.getElementById("l1OptionsBox");
-
-  if (titleEl) titleEl.innerText = `🕌 ${cityObj.city}`;
-  if (streakEl) streakEl.innerText = `🔥 سلسلة: ${state.l1Streak}`;
-  if (counterEl) counterEl.innerText = `السؤال ${state.l1Q + 1} من ${cityObj.questions.length}`;
-  if (typeEl) typeEl.innerText = `📌 ${qObj.type}`;
-  if (textEl) textEl.innerText = qObj.q;
-  if (!box) return;
-
-  box.innerHTML = "";
-  const indices = qObj.o.map((_, i) => i).sort(() => Math.random() - 0.5);
-
-  indices.forEach((origIdx) => {
-    const btn = document.createElement("button");
-    btn.className = "opt-btn";
-    btn.innerText = qObj.o[origIdx];
-    btn.dataset.isCorrect = origIdx === qObj.c ? "1" : "0";
-    btn.onclick = () => handleL1Answer(btn, origIdx === qObj.c);
-    box.appendChild(btn);
-  });
-
-  renderL1CitiesStrip();
-}
-
-function handleL1Answer(btn, isCorrect) {
-  if (l1Transitioning || (btn && btn.classList.contains("eliminated"))) return;
-  const cityObj = level1Data[state.l1City];
-  if (!cityObj) return;
-
-  const qKey = `${state.l1City}-${state.l1Q}`;
-  const streakEl = document.getElementById("l1StreakBadge");
-  const scoreEl = document.getElementById("totalScoreDisplay");
-
-  if (isCorrect) {
-    l1Transitioning = true;
-    playCorrectSound();
-
-    if (!state.l1SolvedQ.includes(qKey)) {
-      let pts = l1Attempts === 0 ? 10 : l1Attempts === 1 ? 5 : 2;
-      if (l1Attempts === 0) {
-        state.l1Streak++;
-        if (state.l1Streak >= 3) pts += 5;
-      } else {
-        state.l1Streak = 0;
-      }
-      state.score += pts;
-      state.l1SolvedQ.push(qKey);
-      showToast(`✅ أحسنت! +${pts} 🫒`);
-    } else {
-      showToast("✅ إجابة صحيحة (تم احتساب نقاطها مسبقاً)");
-    }
-
-    if (streakEl) streakEl.innerText = `🔥 سلسلة: ${state.l1Streak}`;
-    if (scoreEl) scoreEl.innerText = state.score;
-    saveState();
-
-    setTimeout(() => {
-      l1Transitioning = false;
-      state.l1Q++;
-      if (state.l1Q >= cityObj.questions.length) {
-        const finishedCityName = cityObj.city;
-        const cityBonus = 15 + (state.l1CityErrors === 0 ? 10 : 0);
-
-        if (!state.l1CompletedCities.includes(state.l1City)) {
-          state.l1CompletedCities.push(state.l1City);
-          state.score += cityBonus;
-        }
-
-        state.l1Q = 0;
-        state.l1City++;
-        state.l1CityErrors = 0;
-        if (state.l1City >= level1Data.length) state.l2Unlocked = true;
-
-        saveState();
-        openWinModal(finishedCityName, "المستوى الأول", cityBonus, () => loadL1Question());
-      } else {
-        loadL1Question();
-      }
-    }, 500);
-  } else {
-    playWrongSound();
-    l1Attempts++;
-    state.l1Streak = 0;
-    state.l1CityErrors++;
-    if (btn) btn.classList.add("eliminated");
-    if (streakEl) streakEl.innerText = "🔥 سلسلة: 0";
-    showToast("❌ إجابة خاطئة! حاول مرة أخرى");
-  }
-}
-
-function l1PrevQuestion() {
-  if (l1Transitioning) return;
-  if (state.l1Q > 0) {
-    state.l1Q--;
-  } else if (state.l1City > 0) {
-    state.l1City--;
-    state.l1Q = level1Data[state.l1City].questions.length - 1;
-  }
-  loadL1Question();
-}
-
-function l1UseHint() {
-  if (l1Transitioning) return;
-  if (state.score < 4) {
-    showToast("⚠️ تحتاج 4 زيتونات على الأقل!");
-    return;
-  }
-  const wrongBtns = Array.from(document.querySelectorAll(".opt-btn:not(.eliminated)")).filter(
-    (b) => b.dataset.isCorrect === "0"
-  );
-  if (wrongBtns.length > 0) {
-    state.score -= 4;
-    wrongBtns[0].classList.add("eliminated");
-    document.getElementById("totalScoreDisplay").innerText = state.score;
-    saveState();
-    showToast("💡 تم حذف إجابة خاطئة (-4 )");
-  }
-}
-
-function startLevel2() {
-  if (typeof level2Data === "undefined" || !level2Data.length) {
-    showToast("⚠️ بيانات المستوى الثاني غير محملة!");
-    return;
-  }
-  startBgMusic();
-  switchScreen("level2Screen");
-  buildL2Keyboard();
-  loadL2City();
-}
-function loadL2City() {
-  if (state.l2City >= level2Data.length) {
-    if (!state.l2FinalRewardClaimed) {
-      state.l2FinalRewardClaimed = true;
-      state.score += 250;
-      document.getElementById("totalScoreDisplay").innerText = state.score;
-      saveState();
-    }
-    openVictoryReward();
-    return;
-  }
-
-  const cityObj = level2Data[state.l2City];
-  document.getElementById("l2CityTitle").innerText = `🫒 ${cityObj.city} — ${cityObj.title || ""}`;
-  document.getElementById("l2CityProgress").innerText = `مدينة ${state.l2City + 1} / ${level2Data.length}`;
-
-  let maxR = 0;
-  let maxC = 0;
-
-  l2WordsState = cityObj.words.map((w, idx) => {
-    const wordStr = w.word || w.answer || "";
-    const startR = w.r !== undefined ? w.r : w.row || 0;
-    const startC = w.c !== undefined ? w.c : w.col || 0;
-    const isHoriz = w.dir === "H" || w.dir === "across" || w.dir === "horizontal";
-    const cells = [];
-
-    for (let i = 0; i < wordStr.length; i++) {
-      const rr = isHoriz ? startR : startR + i;
-      const cc = isHoriz ? startC + i : startC;
-      if (rr > maxR) maxR = rr;
-      if (cc > maxC) maxC = cc;
-      cells.push({ r: rr, c: cc, char: normalizeAr(wordStr[i]) });
-    }
-
-    return { idx, clue: w.clue, type: w.type || "لغز", cells, solved: false };
-  });
-
-  const rows = Math.max(maxR + 1, 7);
-  const cols = Math.max(maxC + 1, 7);
-  l2Grid = Array.from({ length: rows }, () => Array.from({ length: cols }, () => null));
-
-  l2WordsState.forEach((wObj) => {
-    wObj.cells.forEach((cellInfo, charIdx) => {
-      if (!l2Grid[cellInfo.r][cellInfo.c]) {
-        l2Grid[cellInfo.r][cellInfo.c] = {
-          r: cellInfo.r, c: cellInfo.c, target: cellInfo.char,
-          user: "", locked: false, num: charIdx === 0 ? wObj.idx + 1 : null
-        };
-      } else if (charIdx === 0 && !l2Grid[cellInfo.r][cellInfo.c].num) {
-        l2Grid[cellInfo.r][cellInfo.c].num = wObj.idx + 1;
-      }
-    });
-  });
-
-  const firstCell = l2WordsState[0]?.cells[0] || { r: 0, c: 0 };
-  l2Selected = { r: firstCell.r, c: firstCell.c, wordIdx: 0 };
-  renderL2Board();
-}
-
-function renderL2Board() {
-  const gridEl = document.getElementById("cwGrid");
-  if (!gridEl || !l2Grid.length) return;
-
-  const cols = l2Grid[0].length;
-  gridEl.style.gridTemplateColumns = `repeat(${cols}, 31px)`;
-  gridEl.innerHTML = "";
-
-  const activeWordCells = l2WordsState[l2Selected.wordIdx] ? l2WordsState[l2Selected.wordIdx].cells : [];
-
-  for (let r = 0; r < l2Grid.length; r++) {
-    for (let c = 0; c < cols; c++) {
-      const cellData = l2Grid[r][c];
-      const div = document.createElement("div");
-      div.className = "cw-cell";
-
-      if (!cellData) {
-        div.classList.add("empty");
-      } else {
-        if (activeWordCells.some((ac) => ac.r === r && ac.c === c)) div.classList.add("active-word");
-        if (l2Selected.r === r && l2Selected.c === c) div.classList.add("selected");
-        if (cellData.locked) div.classList.add("locked");
-
-        if (cellData.num) {
-          const numSpan = document.createElement("span");
-          numSpan.className = "cw-num";
-          numSpan.innerText = cellData.num;
-          div.appendChild(numSpan);
-        }
-
-        div.appendChild(document.createTextNode(cellData.user));
-        div.onclick = () => {
-          const foundW = l2WordsState.findIndex(
-            (w) => !w.solved && w.cells.some((ac) => ac.r === r && ac.c === c)
-          );
-          l2Selected = { r, c, wordIdx: foundW !== -1 ? foundW : l2Selected.wordIdx };
-          renderL2Board();
-        };
-      }
-      gridEl.appendChild(div);
-    }
-  }
-
-  const cluesEl = document.getElementById("cwClues");
-  if (!cluesEl) return;
-  cluesEl.innerHTML = "";
-
-  l2WordsState.forEach((wObj, idx) => {
-    const item = document.createElement("div");
-    item.className = "cw-clue-item";
-    if (idx === l2Selected.wordIdx) item.classList.add("active");
-    if (wObj.solved) item.classList.add("solved");
-    item.innerText = `${idx + 1}. (${wObj.type}) ${wObj.clue}`;
-    item.onclick = () => {
-      const nextCell = wObj.cells.find((ac) => !l2Grid[ac.r][ac.c].locked) || wObj.cells[0];
-      l2Selected = { r: nextCell.r, c: nextCell.c, wordIdx: idx };
-      renderL2Board();
-    };
-    cluesEl.appendChild(item);
-  });
-}
-
-function buildL2Keyboard() {
-  const kb = document.getElementById("cwKeyboard");
-  if (!kb || kb.children.length > 0) return;
-
-  const rows = [
-    ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"],
-    ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"],
-    ["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "ذ", "⌫"]
-  ];
-
-  rows.forEach((r) => {
-    const rowDiv = document.createElement("div");
-    rowDiv.className = "kb-row";
-    r.forEach((k) => {
-      const btn = document.createElement("button");
-      btn.className = "key";
-      btn.innerText = k;
-      btn.onclick = () => handleL2Key(k);
-      rowDiv.appendChild(btn);
-    });
-    kb.appendChild(rowDiv);
-  });
-}
-
-function handleL2Key(key) {
-  if (l2CityCompleting || l2Selected.r === -1 || l2Selected.c === -1) return;
-  const cell = l2Grid[l2Selected.r]?.[l2Selected.c];
-  if (!cell) return;
-
-  if (key === "⌫") {
-    if (!cell.locked) {
-      cell.user = "";
-      renderL2Board();
-    }
-    return;
-  }
-
-  if (cell.locked) {
-    showToast("🔒 هذه الكلمة صحيحة ومثبتة!");
-    moveL2Cursor();
-    renderL2Board();
-    return;
-  }
-
-  if (key === "لا") {
-    cell.user = normalizeAr("ل");
-    moveL2Cursor();
-    const nextCell = l2Grid[l2Selected.r]?.[l2Selected.c];
-    if (nextCell && !nextCell.locked && nextCell !== cell) nextCell.user = normalizeAr("ا");
-    checkL2Words();
-    moveL2Cursor();
-    renderL2Board();
-    return;
-  }
-
-  cell.user = normalizeAr(key[0]);
-  checkL2Words();
-  moveL2Cursor();
-  renderL2Board();
-}
-
-function moveL2Cursor() {
-  const wObj = l2WordsState[l2Selected.wordIdx];
-  if (!wObj) return;
-  const curPos = wObj.cells.findIndex((ac) => ac.r === l2Selected.r && ac.c === l2Selected.c);
-  for (let i = curPos + 1; i < wObj.cells.length; i++) {
-    const nextC = wObj.cells[i];
-    if (!l2Grid[nextC.r][nextC.c].locked) {
-      l2Selected.r = nextC.r;
-      l2Selected.c = nextC.c;
-      return;
-    }
-  }
-}
-
-function checkL2Words() {
-  let newlySolved = false;
-  l2WordsState.forEach((wObj) => {
-    if (!wObj.solved && wObj.cells.every((ac) => l2Grid[ac.r][ac.c].user === ac.char)) {
-      wObj.solved = true;
-      newlySolved = true;
-      wObj.cells.forEach((ac) => { l2Grid[ac.r][ac.c].locked = true; });
-      state.score += 15;
-    }
-  });
-
-  if (newlySolved) {
-    playCorrectSound();
-    document.getElementById("totalScoreDisplay").innerText = state.score;
-    saveState();
-    showToast("✅ كلمة صحيحة ومثبتة! +15 🫒");
-  }
-
-  if (!l2CityCompleting && l2WordsState.length > 0 && l2WordsState.every((w) => w.solved)) {
-    l2CityCompleting = true;
-    setTimeout(() => {
-      const finishedCity = level2Data[state.l2City].city;
-      if (!state.l2CompletedCities.includes(state.l2City)) {
-        state.l2CompletedCities.push(state.l2City);
-        state.score += 25;
-      }
-      state.l2City++;
-      saveState();
-      l2CityCompleting = false;
-
-      if (state.l2City >= level2Data.length) {
-        loadL2City();
-      } else {
-        openWinModal(finishedCity, "زيتونة فلسطين", 25, () => loadL2City());
-      }
-    }, 450);
-  }
-}
-
-function l2RevealLetter() {
-  if (l2CityCompleting) return;
-  if (state.score < 10) { showToast("⚠️ تحتاج 10 زيتونات لكشف حرف!"); return; }
-  const cell = l2Grid[l2Selected.r]?.[l2Selected.c];
-  if (!cell || cell.locked) { showToast("اختر مربعاً غير محلول أولاً"); return; }
-
-  state.score -= 10;
-  cell.user = cell.target;
-  cell.locked = true;
-  document.getElementById("totalScoreDisplay").innerText = state.score;
-  checkL2Words();
-  moveL2Cursor();
-  renderL2Board();
-  saveState();
-  showToast("💡 تم كشف الحرف وتثبيته (-10 🫒)");
-}
-
-function l2ClearSelected() {
-  if (l2CityCompleting) return;
-  const wObj = l2WordsState[l2Selected.wordIdx];
-  if (!wObj) return;
-  wObj.cells.forEach((ac) => { if (!l2Grid[ac.r][ac.c].locked) l2Grid[ac.r][ac.c].user = ""; });
-  renderL2Board();
-}
-
-function openWinModal(cityName, levelLabel, bonusPts, onNext) {
-  playCityWinSound();
-  document.getElementById("totalScoreDisplay").innerText = state.score;
-  document.getElementById("winTitle").innerText = `مبارك يا ${state.playerName}!`;
-  document.getElementById("winMessage").innerText =
-    `أتممت محطة "${cityName}" بنجاح في لعبة كنوز فلسطين (${levelLabel}) وحصلت على مكافأة +${bonusPts}! رصيدي الحالي: ${state.score} زيتونة.`;
-  lastWinShareText =
-    `🇵🇸 إنجاز جديد في لعبة كنوز فلسطين!\nاللاعب: ${state.playerName}\nالمحطة المنجزة: ${cityName} (${levelLabel})\nالرصيد: ${state.score} زيتونة`;
-  pendingNextAction = onNext;
-  document.getElementById("winModal").style.display = "flex";
-}
-
-function closeWinAndContinue() {
-  document.getElementById("winModal").style.display = "none";
-  const next = pendingNextAction;
-  pendingNextAction = null;
-  if (next) next();
-}
-
-function shareVictory() {
-  if (navigator.share) {
-    navigator.share({ title: "كنوز فلسطين", text: lastWinShareText }).catch(() => {});
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(lastWinShareText).catch(() => {});
-    showToast("📋 تم نسخ رسالة التهنئة لمشاركتها!");
-  }
-}
-const SECRET_STORY_COST = 2000;
-
-function openVictoryReward() {
-  playCityWinSound();
-  document.getElementById("totalScoreDisplay").innerText = state.score;
-  document.getElementById("finalOlivesCount").innerText = state.score;
-  document.getElementById("rewardModal").style.display = "flex";
-  document.getElementById("congratsStep").style.display = "block";
-  document.getElementById("storyStep").style.display = "none";
-}
-
-function showSecretStory() {
-  const alreadyBought = localStorage.getItem("secretStoryBought") === "true";
-  document.getElementById("congratsStep").style.display = "none";
-  document.getElementById("storyStep").style.display = "block";
-  document.getElementById("storyUserOlives").innerText = state.score;
-  document.getElementById("storyMsg").innerText = "";
-  document.getElementById("buyStoryBtn").innerText = alreadyBought
-    ? "📖 قراءة القصة (مفتوحة)"
-    : `🔓 شراء وقراءة القصة (${SECRET_STORY_COST} 🫒)`;
-}
-
-function shareGame() {
-  const shareText = `أنهيت مستويات لعبة "كنوز فلسطين" وجمعت ${state.score} زيتونة! العبها الآن: ${window.location.href}`;
-  if (navigator.share) {
-    navigator.share({ title: "كنوز فلسطين", text: shareText, url: window.location.href }).catch(() => {});
-  } else {
-    window.open("https://wa.me" + encodeURIComponent(shareText), "_blank", "noopener");
-  }
-}
-
-function buyStory() {
-  if (localStorage.getItem("secretStoryBought") === "true") {
-    window.open("secret_key.pdf", "_blank", "noopener");
-    closeRewardModal();
-    return;
-  }
-
-  if (state.score >= SECRET_STORY_COST) {
-    state.score -= SECRET_STORY_COST;
-    document.getElementById("totalScoreDisplay").innerText = state.score;
-    document.getElementById("storyUserOlives").innerText = state.score;
-    localStorage.setItem("secretStoryBought", "true");
-    saveState();
-    window.open("secret_key.pdf", "_blank", "noopener");
-    closeRewardModal();
-  } else {
-    const needed = SECRET_STORY_COST - state.score;
-    document.getElementById("storyMsg").innerText = `رصيدك الحالي لا يكفي! ينقصك ${needed} زيتونة لشراء القصة.`;
-  }
-}
-
-function closeRewardModal() {
-  document.getElementById("rewardModal").style.display = "none";
-  goHome();
-}
-
-window.onload = loadState;
 </script>
 
-<div id="rewardModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:9999; justify-content:center; align-items:center; direction:rtl; font-family:inherit;">
-  <div style="background:#0b281c; border:3px solid #d97706; border-radius:20px; padding:25px; max-width:420px; width:90%; text-align:center; color:#fff; box-shadow:0 0 30px rgba(217,119,6,0.6);">
-    <div id="congratsStep">
-      <h2 style="color:#fbbf24; margin-bottom:10px;">🎉 مبارك يا بطل فلسطين! 🎉</h2>
-      <p style="font-size:16px; line-height:1.6;">أتممت المستويين وجمعت <strong id="finalOlivesCount" style="color:#fbbf24;">0</strong> زيتونة 🫒!</p>
-      <div style="margin-top:20px; display:flex; flex-direction:column; gap:12px;">
-        <button onclick="shareGame()" style="background:#10b981; color:#fff; border:none; padding:12px; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer;">📤 مشاركة الإنجاز مع الأصدقاء</button>
-        <button onclick="showSecretStory()" style="background:#d97706; color:#fff; border:none; padding:12px; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer;">➡️ متابعة إلى المكافأة السرية</button>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>كنوز فلسطين - رحلة وتحدي | المبرمجة أرين النجار</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        for (var i = 0; i < regs.length; i++) { regs[i].unregister(); }
+      });
+    }
+  </script>
+</head>
+<style>
+  #cwGrid { display: grid !important; gap: 4px !important; max-width: 340px !important; margin: 0 auto !important; background: #061f12 !important; padding: 10px !important; border-radius: 14px !important; border: 2px solid #fbbf24 !important; }
+  #cwGrid .cw-cell { aspect-ratio: 1/1 !important; min-height: 38px !important; background: #fff !important; border: 1.5px solid #d97706 !important; border-radius: 6px !important; position: relative !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+  #cwGrid .cw-cell.blocked { background: #0b281c !important; border-color: #14532d !important; }
+  #cwGrid .cw-cell input { width: 100% !important; height: 100% !important; border: none !important; background: transparent !important; text-align: center !important; font-size: 1.15rem !important; font-weight: bold !important; color: #0b281c !important; }
+  .city-card-img-wrap { aspect-ratio: 16 / 9 !important; height: auto !important; background: #071911 !important; }
+  .city-card-img-wrap img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+
+</style>
+
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="top-bar">
+    <div class="player-badge" onclick="openNameModal()">
+      <span>👤</span>
+      <span id="playerNameDisplay">رحّالة فلسطين</span>
+    </div>
+    <div class="game-title">🇵🇸 كنوز فلسطين</div>
+    <div class="score-badge">
+      <span>الرصيد: <strong id="totalScoreDisplay">0</strong> 🫒</span>
+      <button class="icon-btn" id="quickSoundBtn" onclick="toggleSound()" title="الصوت">🔊</button>
+      <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
+    </div>
+  </header>
+
+  <!-- الشاشة الرئيسية: خريطة المدن التفاعلية -->
+  <main id="hubScreen" class="screen active">
+    <div class="hub-hero">
+      <h1>رحلة في ربوع الأرض المباركة</h1>
+      <p>اختر المدينة لاستكشاف معالمها وتحدياتها المتنوعة، واجمع أختام المدن الـ 20!</p>
+      <div class="progress-summary">
+        <span>إنجاز الوطن: <strong id="completedCitiesCount">0</strong> / 20 مدينة</span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="overallProgressBar" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="openCertificateModal()">🎓 شهادة حارس التراث</button>
+        <button class="btn btn-outline" onclick="openDetectiveModal()">🔍 تحدي عدسة المحقق يوسف</button>
       </div>
     </div>
 
-    <div id="storyStep" style="display:none;">
-      <h2 style="color:#fbbf24; margin-bottom:10px;">🗝️ سر المفتاح الذهبي 🗝️</h2>
-      <p style="font-size:15px; color:#e5e7eb; line-height:1.6;">قصة مشوّقة وحصرية بانتظارك بعد إنهاء التحدي.</p>
-      <div style="background:rgba(255,255,255,0.1); padding:12px; border-radius:10px; margin:15px 0;">
-        <div style="font-size:18px; font-weight:bold; color:#fcd34d;">التكلفة: 2000 زيتونة </div>
-        <div style="font-size:14px; color:#a7f3d0; margin-top:5px;">رصيدك الحالي: <span id="storyUserOlives">0</span> زيتونة</div>
+    <!-- شبكة المدن الـ 20 -->
+    <div id="citiesGrid" class="cities-grid"></div>
+
+    <!-- قسم التحديات المتقدمة (16-18 سنة) -->
+    <div class="advanced-section">
+      <h3>🎓 تحدي النخبة (للمرحلة الثانوية والناشئة 16-18 سنة)</h3>
+      <div class="advanced-buttons">
+        <button class="btn btn-gold" onclick="startAdvancedLevel(5)">🏛️ التاريخ الحديث والجغرافيا (16-17 سنة)</button>
+        <button class="btn btn-green" onclick="startAdvancedLevel(6)">📜 الجغرافيا السياسية والتوجيهي (18 سنة)</button>
       </div>
-      <p id="storyMsg" style="color:#f87171; font-size:14px; min-height:20px; margin-bottom:10px;"></p>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <button id="buyStoryBtn" onclick="buyStory()" style="background:#f59e0b; color:#000; border:none; padding:12px; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer;">🔓 شراء وقراءة القصة (2000 🫒)</button>
-        <button onclick="closeRewardModal()" style="background:transparent; color:#9ca3af; border:1px solid #4b5563; padding:8px; border-radius:10px; font-size:14px; cursor:pointer;">العودة للرئيسية</button>
+    </div>
+  </main>
+
+  <!-- شاشة بوابة المدينة -->
+  <section id="cityGateScreen" class="screen">
+    <div class="gate-header">
+      <button class="btn btn-outline" onclick="showScreen('hubScreen')">🏠 خريطة المدن</button>
+      <h2 id="gateCityTitle">القدس الشريف</h2>
+      <span id="gateCityRegion" class="region-tag">الوسط</span>
+    </div>
+
+    <div class="city-preview-banner">
+      <img id="gateCityImg" src="" alt="صورة المدينة">
+      <div class="city-preview-overlay">
+        <p id="gateCityFact">معلومة تاريخية عن المدينة...</p>
+      </div>
+    </div>
+
+    <div class="stations-grid">
+      <div class="station-card" id="station1Card" onclick="startCityStation(1)">
+        <div class="station-icon">📜</div>
+        <div class="station-info">
+          <h4>المحطة 1: كنز المعرفة</h4>
+          <p>أسئلة ثقافية وتاريخية (اختيار ذكي + حروف مبعثرة)</p>
+        </div>
+        <span class="station-status" id="station1Status">ابدأ ⬅</span>
+      </div>
+
+      <div class="station-card" id="station2Card" onclick="startCityStation(2)">
+        <div class="station-icon">🧵</div>
+        <div class="station-info">
+          <h4>المحطة 2: ألوان وتراث</h4>
+          <p>الأكلات الشعبية، التطريز، والحرف التراثية</p>
+        </div>
+        <span class="station-status" id="station2Status">ابدأ ⬅</span>
+      </div>
+
+      <div class="station-card" id="station3Card" onclick="startCityStation(3)">
+        <div class="station-icon">🧩</div>
+        <div class="station-info">
+          <h4>المحطة 3: زيتونة وحارس الكنوز</h4>
+          <p>تحدي الكلمات المتقاطعة والأمثال والمعالم</p>
+        </div>
+        <span class="station-status" id="station3Status">ابدأ ⬅</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- شاشة اللعب (الأسئلة المتنوعة والحروف المبعثرة) -->
+  <section id="quizScreen" class="screen">
+    <div class="game-top-nav">
+      <button class="btn btn-outline" onclick="backFromGame()">↩ رجوع</button>
+      <div class="game-meta">
+        <h3 id="quizCityName">القدس الشريف</h3>
+        <span id="quizProgressLabel">السؤال 1 من 5</span>
+      </div>
+      <div class="streak-badge">🔥 سلسلة: <span id="streakDisplay">0</span></div>
+    </div>
+
+    <div class="question-box">
+      <span class="q-type-badge" id="questionTypeBadge">📜 تاريخ</span>
+      <h2 id="questionText">نص السؤال يظهر هنا...</h2>
+
+      <div id="mcqContainer" class="options-list"></div>
+
+      <div id="scrambleContainer" class="scramble-area" style="display:none;">
+        <div class="scramble-hint">رتّب الحروف لتكوين الإجابة الصحيحة:</div>
+        <div id="scrambleSlots" class="scramble-slots"></div>
+        <div id="scrambleLetters" class="scramble-letters"></div>
+        <div class="scramble-actions">
+          <button class="btn btn-outline" onclick="clearScramble()">🗑 مسح</button>
+          <button class="btn btn-gold" onclick="checkScrambleAnswer()">✔ تأكيد الإجابة</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-footer-tools">
+      <button class="btn btn-hint" id="hintBtn" onclick="useHint()">💡 مساعدة (-5 🫒)</button>
+    </div>
+  </section>
+
+  <!-- شاشة الكلمات المتقاطعة -->
+  <section id="crosswordScreen" class="screen">
+    <div class="game-top-nav">
+      <button class="btn btn-outline" onclick="backFromGame()">↩ رجوع</button>
+      <div class="game-meta">
+        <h3 id="cwCityTitle">زيتونة القدس</h3>
+        <span id="cwSubtitle">أكمل الكلمات المتقاطعة</span>
+      </div>
+      <button class="btn btn-hint" onclick="revealCwLetter()">💡 كشف حرف (-10 🫒)</button>
+    </div>
+
+    <div class="cw-layout">
+      <div id="cwGrid" class="cw-grid"></div>
+      <div id="cwClues" class="cw-clues"></div>
+    </div>
+  </section>
+
+  <!-- نافذة بطاقة تهنئة وصورة المدينة عند إتمامها -->
+  <div id="cityRewardModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card reward-card">
+      <div class="confetti-header">🎉🏆🇵🇸</div>
+      <h2 id="rewardTitle">مبارك يا بطل!</h2>
+      <p id="rewardSubtitle">لقد أتممت استكشاف المدينة بنجاح</p>
+      
+      <div class="reward-image-frame">
+        <img id="rewardCityImage" src="" alt="معلم المدينة">
+        <div class="reward-stamp">ختم الكنز ⭐</div>
+      </div>
+
+      <div class="reward-fact-box" id="rewardCityFact">
+        معلومة تراثية مميزة عن المدينة.
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="shareCityWin()">📤 مشاركة الإنجاز</button>
+        <button class="btn btn-gold" onclick="proceedAfterCityWin()">المتابعة ⬅</button>
       </div>
     </div>
   </div>
-</div>
-<script src="levels34.js"></script>
+
+ 
+ 
+
+  <!-- نافذة إدخال الاسم -->
+  <div id="nameModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h2>🇵🇸 أهلاً بك في كنوز فلسطين</h2>
+      <p>اكتب اسمك ليظهر على أوسمة المدن وشهادات الإنجاز:</p>
+      <input type="text" id="playerNameInput" class="text-input" placeholder="اكتب اسمك هنا...">
+      <button class="btn btn-gold" style="width:100%;" onclick="savePlayerName()">حفظ والبدء 🚀</button>
+    </div>
+  </div>
+
+  <!-- نافذة الإعدادات المتكاملة -->
+  <div id="settingsModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3>⚙️ إعدادات اللعبة والشاشة</h3>
+      <div class="settings-list">
+        <button class="btn btn-outline" id="soundToggleBtn" onclick="toggleSound()">🔊 الصوت: مفعّل</button>
+        <button class="btn btn-outline" id="screenFitBtn" onclick="toggleScreenFit()">📱 مقاس الشاشة: عادي (اضغط لملاءمة الهاتف)</button>
+        <button class="btn btn-outline" onclick="openNameModal(); closeModal('settingsModal');">✏️ تغيير اسم اللاعب</button>
+        <button class="btn btn-outline" onclick="openStoryModal(); closeModal('settingsModal');">🗝️ رواية سر المفتاح الذهبي</button>
+        <button class="btn btn-danger" onclick="resetGameProgress()">🔄 تصفير التقدم والبدء من جديد</button>
+      </div>
+      <button class="btn btn-gold" style="width:100%; margin-top:15px;" onclick="closeModal('settingsModal')">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- نافذة الرواية السرية -->
+  <div id="storyModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h2>🗝️ رواية سر المفتاح الذهبي 🗝️</h2>
+      <p>تأليف: أرين النجار — مغامرة مشوقة عبر مدن فلسطين!</p>
+      <div class="story-parts">
+        <button class="btn btn-gold" id="storyPart1Btn" onclick="unlockOrReadStory(1)">🔒 الجزء الأول (السعر: 1000 🫒)</button>
+        <button class="btn btn-green" id="storyPart2Btn" onclick="unlockOrReadStory(2)">🔒 الجزء الثاني (السعر: 1500 🫒)</button>
+      </div>
+      <p id="storyStatusMsg" style="color:#fbbf24; margin-top:10px; font-size:0.9rem;"></p>
+      <button class="btn btn-outline" style="width:100%; margin-top:15px;" onclick="closeModal('storyModal')">إغلاق</button>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    إنتاج وتطوير المبرمجة أرين النجار ✨ 2026 — جميع الحقوق محفوظة
+  </footer>
+
+  <!-- تحميل بيانات المدن والأسئلة بالترتيب الصحيح -->
+
+  <script src="levels_data.js"></script>
+  <script>
+    // حماية مؤقتة لمنع كود الواجهة القديم في levels34.js من تعطيل المحرك الجديد
+    window.updateHubUI = function() {};
+    window.startLevel1 = function() {};
+    window.startLevel2 = function() {};
+    window.saveState = function() {};
+    window.state = {};
+  </script>
+  <script src="levels34.js"></script>
+  <script>
+    // ضمان إتاحة متغيرات levels34.js على نطاق window العام للمحرك
+    if (typeof level3Data !== "undefined") window.level3Data = level3Data;
+    if (typeof level4Data !== "undefined") window.level4Data = level4Data;
+    if (typeof level5Data !== "undefined") window.level5Data = level5Data;
+    if (typeof level6Data !== "undefined") window.level6Data = level6Data;
+  </script>
+  <script src="game_engine.js"></script>
+  <script src="extra_features.js"></script>
 </body>
 </html>
