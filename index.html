@@ -4,7 +4,7 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": ["VideoGame", "SoftwareApplication"],
+  "@type": "SoftwareApplication",
   "name": "كنوز فلسطين - رحلة وتحدي",
   "author": {
     "@type": "Person",
@@ -12,7 +12,9 @@
   },
   "applicationCategory": "GameApplication",
   "operatingSystem": "Web, Android, iOS",
-  "description": "لعبة ثقافية وتراثية تفاعلية في مدن فلسطين التاريخية تضم 20 مدينة، تحدي عدسة المحقق يوسف، وشهادة حارس التراث.",
+  "url": "https://areenalnajjar2011-cloud.github.io/kunuz-palestine/",
+  "image": "https://areenalnajjar2011-cloud.github.io/kunuz-palestine/icon-512.png",
+  "description": "العب وثبّت لعبة كنوز فلسطين للمبرمجة أرين النجار: استكشف 20 مدينة فلسطينية عبر تحديات تفاعلية، عدسة المحقق يوسف، وشهادة حارس التراث.",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -21,7 +23,7 @@
   "aggregateRating": {
     "@type": "AggregateRating",
     "ratingValue": "4.9",
-    "ratingCount": "145",
+    "ratingCount": "148",
     "bestRating": "5",
     "worstRating": "1"
   }
@@ -32,11 +34,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>كنوز فلسطين - رحلة وتحدي | إنتاج المبرمجة أرين النجار</title>
-    <meta name="description" content="العب وثبّت لعبة كنوز فلسطين التفاعلية: بوابة المدن الـ 20، تحدي عدسة المحقق يوسف، ألوان وتراث، شهادة حارس التراث، وتحدي النخبة للتوجيهي.">
-    <meta name="keywords" content="كنوز فلسطين, زيتونة فلسطين, رحلة في ربوع الأرض المباركة, أرين النجار, ألعاب فلسطينية, ألعاب ثقافية, سر المفتاح الذهبي">
+    <meta name="description" content="العب وثبّت لعبة كنوز فلسطين للمبرمجة أرين النجار: استكشف 20 مدينة فلسطينية عبر تحديات تفاعلية، عدسة المحقق يوسف، وشهادة حارس التراث.">
+    <meta name="keywords" content="كنوز فلسطين, زيتونة فلسطين, سر المفتاح الذهبي, أرين النجار, ألعاب فلسطينية, ألعاب ثقافية, مدن فلسطين">
     <meta name="author" content="أرين النجار">
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#d97706">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="كنوز فلسطين">
     <link rel="icon" type="image/png" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
     <style>
@@ -106,13 +111,13 @@
         }
 
         p, li, span {
-            font-size: 0.98rem !important;
+            font-size: 1rem !important;
             line-height: 1.65 !important;
             color: var(--gold-light) !important;
         }
 
         p {
-            margin: 6px auto 10px auto !important;
+            margin: 8px auto 12px auto !important;
         }
 
         .card, .feat-box, section {
@@ -124,6 +129,18 @@
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
         }
 
+        .dev-badge {
+            display: inline-block;
+            background: rgba(11, 40, 28, 0.9);
+            border: 1px solid var(--gold-bright);
+            border-radius: 20px;
+            padding: 6px 14px;
+            margin: 8px auto;
+            color: var(--gold-bright) !important;
+            font-weight: bold;
+            font-size: 0.92rem !important;
+        }
+
         .manual-guide {
             display: none;
             text-align: right !important;
@@ -132,8 +149,8 @@
             border-radius: 14px !important;
             padding: 14px !important;
             margin: 12px auto !important;
-            line-height: 1.7 !important;
-            font-size: 0.92rem !important;
+            line-height: 1.75 !important;
+            font-size: 0.94rem !important;
             color: var(--gold-light) !important;
         }
 
@@ -147,7 +164,7 @@
             color: #0b281c !important;
             border: 2px solid #ffffff !important;
             border-radius: 14px !important;
-            font-size: 1.12rem !important;
+            font-size: 1.15rem !important;
             font-weight: bold !important;
             text-decoration: none !important;
             text-align: center !important;
@@ -160,31 +177,30 @@
         }
 
         .visitor-box {
-            margin-top: 14px !important;
-            padding: 10px 14px !important;
-            background: rgba(11, 40, 28, 0.9) !important;
-            border: 1.5px solid rgba(251, 191, 36, 0.45) !important;
-            border-radius: 14px !important;
             display: flex !important;
-            justify-content: center !important;
             align-items: center !important;
+            justify-content: center !important;
             gap: 10px !important;
-            direction: rtl !important;
+            background: rgba(11, 40, 28, 0.92) !important;
+            border: 1.5px solid var(--gold-main) !important;
+            border-radius: 14px !important;
+            padding: 10px 14px !important;
+            margin: 14px auto !important;
+            width: fit-content !important;
         }
 
-        .visitor-label {
+        .visitor-box span {
             color: var(--gold-bright) !important;
             font-weight: bold !important;
-            font-size: 1rem !important;
-            margin: 0 !important;
+            font-size: 0.98rem !important;
         }
 
         .visitor-box img {
-            width: auto !important;
             height: 24px !important;
-            max-width: 140px !important;
-            border: none !important;
+            width: auto !important;
+            max-width: none !important;
             border-radius: 6px !important;
+            border: none !important;
             box-shadow: none !important;
             margin: 0 !important;
             display: inline-block !important;
@@ -192,7 +208,7 @@
 
         .footer {
             margin-top: 14px !important;
-            font-size: 0.88rem !important;
+            font-size: 0.9rem !important;
             color: var(--gold-light) !important;
         }
     </style>
@@ -211,33 +227,30 @@
     </div>
 
     <div id="manualGuide" class="manual-guide">
-        <strong>📲 طريقة التثبيت اليدوي على هاتفك:</strong><br>
-        • <b>في أندرويد (Chrome):</b> اضغط على النقاط الثلاث (⋮) أعلى المتصفح ثم اختر <b>"تثبيت التطبيق"</b> أو <b>"الإضافة إلى الشاشة الرئيسية"</b>.<br>
-        • <b>في آيفون (Safari):</b> اضغط على زر المشاركة (📤) بالأسفل ثم اختر <b>"إضافة إلى الصفحة الرئيسية"</b>.
+        <strong>📲 طريقة التثبيت على جهازك:</strong><br>
+        • <b>على اللابتوب (Chrome / Edge):</b> اضغط على أيقونة التثبيت (📥) في شريط العنوان بالأعلى بجانب علامة النجمة، أو من قائمة النقاط الثلاث (⋮) اختر <b>"تثبيت التطبيق"</b>.<br>
+        • <b>على أندرويد (Chrome):</b> اضغط على النقاط الثلاث (⋮) أعلى المتصفح ثم اختر <b>"تثبيت التطبيق"</b>.<br>
+        • <b>على آيفون (Safari):</b> اضغط على زر المشاركة (📤) بالأسفل ثم اختر <b>"إضافة إلى الصفحة الرئيسية"</b>.
     </div>
 
     <div class="features">
         <div class="feat-box">
-            <h3>🏛️ بوابة المدن التفاعلية (20 مدينة فلسطينية)</h3>
-            <p>اختر مدينتك المفضلة من القدس وحيفا ويافا إلى الخليل وغزة وصفد، وخُض داخل كل مدينة 3 محطات متنوعة تجمع بين الأسئلة الثقافية، الحروف المبعثرة، والكلمات المتقاطعة.</p>
+            <h3>🗺️ بوابة المدن التفاعلية (20 مدينة)</h3>
+            <p>اختر مدينتك المفضلة واجمع أختامها الثلاثة عبر تحديات متنوعة تشمل الاختيار الذكي، الحروف المبعثرة، والكلمات المتقاطعة، واحصل على بطاقة وصورة كل مدينة.</p>
         </div>
         <div class="feat-box">
             <h3>🔍 عدسة المحقق يوسف ورواية المفتاح الذهبي</h3>
-            <p>اختبر قوة ملاحظتك في كشف معالم المدن المموّهة، واجمع الزيتون لفتح جزأي رواية المغامرات المشوقة "سر المفتاح الذهبي" مدى الحياة.</p>
+            <p>تحدٍ بصري مشوّق لكشف المعالم الأثرية بالعدسة المكبرة، مع إمكانية فتح وقراءة رواية "سر المفتاح الذهبي" بجزأيها مدى الحياة.</p>
         </div>
         <div class="feat-box">
-            <h3>🎓 تحدي النخبة للمرحلة الثانوية (16–18 سنة)</h3>
-            <p>مستويات متخصصة لطلاب الثانوية والتوجيهي في التاريخ الحديث والجغرافيا السياسية وفهم الوثائق والمواثيق التاريخية لفلسطين.</p>
-        </div>
-        <div class="feat-box">
-            <h3>🏆 شهادة حارس التراث التقديرية</h3>
-            <p>احصل على شهادة إنجاز ملكية مطرّزة باسمك وختم المفتاح الذهبي توثق عدد المدن التي أتممت استكشافها مع إمكانية تحميلها ومشاركتها.</p>
+            <h3>🎓 تحدي النخبة (16–18 سنة) وشهادة حارس التراث</h3>
+            <p>أسئلة متخصصة في التاريخ الحديث والجغرافيا السياسية لطلبة الثانوية والتوجيهي، مع إصدار شهادة ملكية مطرّزة باسمك قابلة للتحميل.</p>
         </div>
     </div>
 
     <div class="visitor-box">
-        <span class="visitor-label">👥 عدد الزوار:</span>
-        <img src="https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fareenalnajjar2011-cloud.github.io%2Fkunuz-palestine&label=Visitors&labelColor=%230b281c&countColor=%23d97706&style=flat" alt="عدد زوار لعبة كنوز فلسطين">
+        <span>👥 عدد الزوار:</span>
+        <img src="https://visitor-badge.laobi.icu/badge?page_id=areenalnajjar2011-cloud.kunuz-palestine&title=Visitors&left_color=%230b281c&right_color=%23d97706" alt="Visitors">
     </div>
 
     <div class="footer">جميع الحقوق محفوظة © 2026 — المبرمجة أرين النجار</div>
