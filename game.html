@@ -284,5 +284,269 @@
   </script>
   <script src="game_engine.js"></script>
   <script src="extra_features.js"></script>
+<script>
+function initCleanExtraFeatures() {
+  if (!document.getElementById("certificateModal")) {
+    document.body.insertAdjacentHTML("beforeend", '<div id="certificateModal" class="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;align-items:center;justify-content:center;padding:12px;"><div class="modal-card" style="background:#0b281c;border:3px solid #fbbf24;border-radius:18px;padding:16px;max-width:540px;width:100%;text-align:center;color:#fff;"><h2 style="color:#fbbf24;margin-bottom:6px;">🎓 شهادة حارس التراث</h2><img id="certPreviewImg" src="" style="width:100%;border-radius:12px;border:2px solid #d97706;margin-bottom:12px;"><div style="display:flex;gap:10px;justify-content:center;"><button class="btn btn-gold" onclick="downloadCertificate()">📥 تحميل الشهادة</button><button class="btn btn-outline" onclick="closeExtraModal(\'certificateModal\')">إغلاق</button></div></div></div>');
+  }
+  if (!document.getElementById("detectiveModal")) {
+    document.body.insertAdjacentHTML("beforeend", '<div id="detectiveModal" class="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;align-items:center;justify-content:center;padding:12px;"><div class="modal-card" style="background:#0b281c;border:3px solid #fbbf24;border-radius:18px;padding:16px;max-width:480px;width:100%;text-align:center;color:#fff;"><h2 style="color:#fbbf24;margin-bottom:6px;">🔍 عدسة المحقق يوسف</h2><p id="detectiveClue" style="color:#fef3c7;margin-bottom:10px;"></p><div style="position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;border:2px solid #d97706;margin-bottom:12px;"><img id="detectiveImg" src="" style="width:100%;height:100%;object-fit:cover;filter:blur(12px) brightness(0.75);transition:filter 0.4s;"><div id="detectiveZoomBadge" style="position:absolute;bottom:8px;right:8px;background:rgba(11,40,28,0.92);color:#fbbf24;padding:4px 10px;border-radius:20px;font-size:0.82rem;border:1px solid #fbbf24;">ضبابية: 100%</div></div><button class="btn btn-outline" id="useLensBtn" onclick="useDetectiveLens()" style="margin-bottom:12px;width:100%;">🔎 تقريب العدسة المكبرة (-5 🫒)</button><div id="detectiveOptions" style="display:flex;flex-direction:column;gap:8px;"></div><button class="btn btn-outline" onclick="closeExtraModal(\'detectiveModal\')" style="margin-top:12px;width:100%;">إغلاق</button></div></div>');
+  }
+  const hubHero = document.querySelector(".hub-hero");
+  if (hubHero && !document.querySelector("[onclick*='openCertificateModal']") && !document.getElementById("extraActionRow")) {
+    hubHero.insertAdjacentHTML("beforeend", '<div id="extraActionRow" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;"><button class="btn btn-gold" onclick="openCertificateModal()" style="flex:1;min-width:150px;">🎓 شهادة حارس التراث</button><button class="btn btn-green" onclick="openDetectiveModal()" style="flex:1;min-width:150px;">🔍 عدسة المحقق يوسف</button></div>');
+  }
+}
+window.closeExtraModal = function(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+};
+
+let generatedCertDataUrl = "";
+
+window.openCertificateModal = function() {
+    if (typeof initCleanExtraFeatures === "function") {
+        initCleanExtraFeatures();
+    }
+
+    const modal = document.getElementById("certificateModal");
+    const previewImg = document.getElementById("certPreviewImg");
+    if (!modal || !previewImg) return;
+
+    modal.style.display = "flex";
+
+    // مقاس عالي الدقة للطباعة والمشاركة
+    const c = document.createElement("canvas");
+    c.width = 1200;
+    c.height = 850;
+    const ctx = c.getContext("2d");
+
+    // 1. خلفية متدرجة ملكية (أخضر زمردي داكن)
+    const bgGrad = ctx.createRadialGradient(600, 425, 100, 600, 425, 750);
+    bgGrad.addColorStop(0, "#123d2b");
+    bgGrad.addColorStop(1, "#061810");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1200, 850);
+
+    // 2. تدرج ذهبي معدني للإطارات
+    const goldGrad = ctx.createLinearGradient(0, 0, 1200, 850);
+    goldGrad.addColorStop(0, "#d97706");
+    goldGrad.addColorStop(0.3, "#fde68a");
+    goldGrad.addColorStop(0.5, "#f59e0b");
+    goldGrad.addColorStop(0.7, "#fef3c7");
+    goldGrad.addColorStop(1, "#b45309");
+
+    // الإطار الخارجي العريض
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = 12;
+    ctx.strokeRect(30, 30, 1140, 790);
+
+    // الإطار الداخلي الرفيع
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.5)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(48, 48, 1104, 754);
+
+    // زخارف الزوايا الذهبية
+    const drawCorner = (x, y, dx, dy) => {
+        ctx.strokeStyle = goldGrad;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x, y + dy * 45);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x + dx * 45, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(x + dx * 12, y + dy * 12, 4, 0, Math.PI * 2);
+        ctx.fill();
+    };
+    drawCorner(62, 62, 1, 1);     // أعلى يسار
+    drawCorner(1138, 62, -1, 1);  // أعلى يمين
+    drawCorner(62, 788, 1, -1);   // أسفل يسار
+    drawCorner(1138, 788, -1, -1);// أسفل يمين
+
+    // ضبط النصوص العربية
+    ctx.direction = "rtl";
+    ctx.textAlign = "center";
+
+    // 3. الشعار العلوي
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "bold 22px Cairo, Tajawal, sans-serif";
+    ctx.fillText("✦  تطبيق كنوز فلسطين التفاعلي  ✦", 600, 115);
+
+    // العنوان الرئيسي الفخم
+    ctx.fillStyle = goldGrad;
+    ctx.font = "bold 54px Cairo, Tajawal, sans-serif";
+    ctx.fillText("شهادة حارس التراث الفلسطيني", 600, 190);
+
+    // خط زخرفي تحت العنوان
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.4)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(320, 220);
+    ctx.lineTo(880, 220);
+    ctx.stroke();
+
+    // نص التقديم
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "26px Cairo, Tajawal, sans-serif";
+    ctx.fillText("تُمنح هذه الشهادة بكل فخر وتقدير إلى البطل / البطلة:", 600, 285);
+
+    // 4. اسم اللاعب مع ظل خفيف
+    const pName = (typeof gameState !== "undefined" && gameState.playerName)
+        ? gameState.playerName
+        : (localStorage.getItem("kp_playerName") || "رحّالة فلسطين");
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.6)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 62px Cairo, Tajawal, sans-serif";
+    ctx.fillText(pName, 600, 375);
+    ctx.restore();
+
+    // خط ذهبي تحت اسم اللاعب
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(380, 405);
+    ctx.lineTo(820, 405);
+    ctx.stroke();
+
+    // نص الإنجاز
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "24px Cairo, Tajawal, sans-serif";
+    ctx.fillText("تقديراً لتميزه في استكشاف المعالم والمدن والتراث الفلسطيني الأصيل", 600, 465);
+
+    // 5. شارة الرصيد (الزيتونات)
+    const sc = (typeof gameState !== "undefined")
+        ? gameState.score
+        : (localStorage.getItem("kp_score") || 0);
+
+    ctx.fillStyle = "rgba(251, 191, 36, 0.12)";
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(410, 505, 380, 65, 32);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "bold 30px Cairo, Tajawal, sans-serif";
+    ctx.fillText("الرصيد المحقق: " + sc + " زيتونة 🫒", 600, 548);
+
+    // 6. الختم الذهبي في المنتصف السفلي
+    const sealX = 600, sealY = 685;
+    ctx.save();
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(sealX, sealY, 55, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(sealX, sealY, 47, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "rgba(251, 191, 36, 0.15)";
+    ctx.fill();
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "bold 16px Cairo, Tajawal, sans-serif";
+    ctx.fillText("ختم التميز", sealX, sealY - 5);
+    ctx.font = "14px Cairo, Tajawal, sans-serif";
+    ctx.fillText("كنوز فلسطين", sealX, sealY + 18);
+    ctx.restore();
+
+    // 7. التوقيع والتاريخ في الزوايا السفلية
+    const today = new Date().toLocaleDateString("ar-EG", { year: 'numeric', month: 'long', day: 'numeric' });
+    
+    // يمين: المبرمجة
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "bold 20px Cairo, Tajawal, sans-serif";
+    ctx.fillText("إنتاج وتطوير المبرمجة:", 1080, 675);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 24px Cairo, Tajawal, sans-serif";
+    ctx.fillText("أرين النجار — 2026", 1080, 710);
+
+    // يسار: التاريخ
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "bold 20px Cairo, Tajawal, sans-serif";
+    ctx.fillText("تاريخ الإصدار:", 120, 675);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "22px Cairo, Tajawal, sans-serif";
+    ctx.fillText(today, 120, 710);
+
+    // تحويل اللوحة إلى صورة عالية الجودة
+    generatedCertDataUrl = c.toDataURL("image/png");
+    previewImg.src = generatedCertDataUrl;
+};
+window.downloadCertificate = function() {
+  const a = document.createElement("a"); a.download = "شهادة_حارس_التراث.png"; a.href = generatedCertDataUrl; a.click();
+};
+
+const DETECTIVE_CASES = [
+  { clue: "الفصل الأول (القدس): قبة ذهبية شامخة تتوسط ساحات المسجد الأقصى.", answer: "قبة الصخرة المشرفة", options: ["قبة الصخرة المشرفة", "قلعة صفد", "قصر هشام"], image: "images/dome_of_rock" },
+  { clue: "الفصل الثاني (الخليل): مدينة عريقة اشتهرت بالحرم الإبراهيمي والزجاج الأزرق.", answer: "مدينة الخليل", options: ["مدينة الخليل", "مدينة حيفا", "مدينة طبريا"], image: "images/hebron" },
+  { clue: "الفصل الثالث (أريحا): قصر أموي أثري يضم لوحة فسيفساء شجرة الحياة.", answer: "قصر هشام في أريحا", options: ["قصر هشام في أريحا", "برج ساعة يافا", "خان العمدان"], image: "images/hisham_palace" },
+  { clue: "الفصل الرابع (عكا): مدينة الأسوار المنيعة ومسجد الجزار.", answer: "مدينة عكا", options: ["مدينة عكا", "مدينة بئر السبع", "مدينة جنين"], image: "images/acre" },
+  { clue: "الفصل الخامس (حيفا): برج الساعة العثماني في ساحة الجرينة.", answer: "برج الساعة في حيفا", options: ["برج الساعة في حيفا", "المسجد الأبيض بالرملة", "جسر جنداس"], image: "images/haifa_clock" },
+  { clue: "الفصل السادس (صفد): قلعة تاريخية فوق أعلى مدن فلسطين ارتفاعاً.", answer: "قلعة صفد", options: ["قلعة صفد", "قصر الباشا بغزة", "كنيسة المهد"], image: "images/safed_citadel" }
+];
+
+let currentBlur = 12, currentCase = null;
+
+window.openDetectiveModal = function() {
+  initCleanExtraFeatures();
+  currentBlur = 12;
+  currentCase = DETECTIVE_CASES[Math.floor(Math.random() * DETECTIVE_CASES.length)];
+  const img = document.getElementById("detectiveImg");
+  const opts = document.getElementById("detectiveOptions");
+  const lensBtn = document.getElementById("useLensBtn");
+  document.getElementById("detectiveClue").textContent = currentCase.clue;
+  img.style.filter = "blur(12px) brightness(0.75)";
+  const exts = [".jpg", ".png", ".jpeg", ".webp"]; let i = 0;
+  img.onerror = () => { if (++i < exts.length) img.src = currentCase.image + exts[i]; };
+  img.src = currentCase.image + exts[0];
+  document.getElementById("detectiveZoomBadge").textContent = "ضبابية: 100%";
+  lensBtn.disabled = false; lensBtn.textContent = "🔎 تقريب العدسة المكبرة (-5 🫒)";
+  opts.innerHTML = "";
+  [...currentCase.options].sort(() => Math.random() - 0.5).forEach(opt => {
+    const b = document.createElement("button"); b.className = "option-btn"; b.textContent = opt;
+    b.onclick = () => {
+      if (opt === currentCase.answer) {
+        currentBlur = 0; img.style.filter = "blur(0px) brightness(1)";
+        if (typeof gameState !== "undefined") { gameState.score += 25; if (typeof saveGameState === "function") saveGameState(); }
+        setTimeout(() => { alert("🔍 أحسنت! حصلت على 25 زيتونة 🫒"); closeExtraModal("detectiveModal"); }, 300);
+      } else { b.style.background = "#991b1b"; b.disabled = true; }
+    };
+    opts.appendChild(b);
+  });
+  document.getElementById("detectiveModal").style.display = "flex";
+};
+
+window.useDetectiveLens = function() {
+  const img = document.getElementById("detectiveImg");
+  if (!img || currentBlur <= 0) return;
+  if (typeof gameState !== "undefined" && typeof gameState.score === "number") {
+    if (gameState.score < 5) { alert("تحتاج إلى 5 زيتونات!"); return; }
+    gameState.score -= 5; if (typeof saveGameState === "function") saveGameState();
+  }
+  currentBlur = Math.max(0, currentBlur - 4);
+  img.style.filter = "blur(" + currentBlur + "px) brightness(0.9)";
+  const pct = Math.round((currentBlur / 12) * 100);
+  document.getElementById("detectiveZoomBadge").textContent = pct === 0 ? "واضحة 100% 👁️" : "ضبابية: " + pct + "%";
+  if (currentBlur === 0) { const btn = document.getElementById("useLensBtn"); btn.disabled = true; btn.textContent = "✅ تم التوضيح بالكامل"; }
+};
+
+window.addEventListener("DOMContentLoaded", initCleanExtraFeatures);
+</script>
+
 </body>
 </html>
